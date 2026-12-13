@@ -1,0 +1,70 @@
+# Third-party notices
+
+VirtuousSpeedway3D is distributed under the GPL-3.0-or-later (`LICENSE`). The parts below come from other projects, or
+were written from them, and keep their licenses. All of them are compatible with the GPL-3.0.
+
+## sega-vr-disasm — MIT
+
+<https://github.com/matiaszanolli/sega-vr-disasm>
+
+The game logic (`source/sim`, translated to C++ from the author's earlier C# reimplementation of the game) was written from this
+disassembly and the analysis that comes with it, including the logic constants that appear in the code.
+
+```
+MIT License
+
+Copyright (c) 2026 32X Playground Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+The `sega-vr-disasm` license file then adds its own notice about the game content: their repository holds only tools
+and analysis, and the game belongs to SEGA. The same applies here.
+
+## libctru and citro3d — zlib
+
+<https://github.com/devkitPro/libctru>, <https://github.com/devkitPro/citro3d>
+
+Linked into the `.3dsx`. Their copyright notices and the zlib license text are in their repositories.
+
+## gc-dspadpcm-encode — public domain
+
+<https://github.com/jackoalan/gc-dspadpcm-encode>, by Jack Andersen
+
+The DSP-ADPCM encoder algorithm in `tools/dspadpcm` follows the form published by this project. It is a build tool and
+does not go into the `.3dsx`.
+
+## DSP1 — MIT (method only)
+
+<https://github.com/zoogie/DSP1>, by zoogie
+
+`source/audio/DspFirmware.cpp` extracts the DSP firmware from the console itself using the same method as DSP1. The
+code was written anew; nothing from DSP1 was copied.
+
+## BizHawk — MIT (external tool)
+
+<https://github.com/TASEmulators/BizHawk>
+
+`tools/rom_sounds.py` runs the builder's own BizHawk to record the sounds of their ROM (with
+`tools/record_sounds.lua`, written for this project). BizHawk is not part of this repository or of the `.3dsx`.
+
+## Consulted only
+
+VirtuaRacingDeluxeEnhanced (<https://github.com/PokaMilkTea/VirtuaRacingDeluxeEnhanced>; non-commercial, "all
+rights reserved") was read as a reference. None of its code is in this project.

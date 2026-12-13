@@ -1,0 +1,32 @@
+; Shader do céu (Docs/04_Render.md). Um quad na tela inteira, atrás de
+; tudo, com a textura do plano B do Mega Drive (Sky.t3x da pista) e a rolagem horizontal no u.
+;
+; Entradas: v0 posição (já em pixels da tela, 400 x 240), v1 texcoord
+; Uniformes: projection (ortográfica da tela), scroll.x = deslocamento em u
+
+.fvec projection[4], scroll
+
+.constf consts1(0.0, 1.0, 0.0, 0.0)
+.alias ones consts1.yyyy
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intex v1
+
+.proc main
+	mov r0.xyz, inpos
+	mov r0.w, ones
+	dp4 outpos.x, projection[0], r0
+	dp4 outpos.y, projection[1], r0
+	dp4 outpos.z, projection[2], r0
+	dp4 outpos.w, projection[3], r0
+	add r1.x, scroll.x, intex.x
+	mov outtc0.x, r1.x
+	mov outtc0.y, intex.y
+	mov outtc0.zw, consts1.xx
+	mov outclr, ones
+	end
+.end

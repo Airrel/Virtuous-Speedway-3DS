@@ -1,0 +1,45 @@
+# Nothing from the ROM, nor generated from it, goes into the repository (README.md, Legal).
+
+# Build outputs: the romfs holds data converted from the ROM, and the .3dsx embeds it
+build/
+*.3dsx
+*.cia
+*.elf
+*.smdh
+
+# The user's folders: the ROMs, the data extracted from them and the sounds (tools/vrpaths.py)
+rom/
+extracted/
+sound/
+
+# Paths of the machine that builds (build3ds.bat)
+build3ds.local.bat
+
+# The user's BizHawk (records the ROM's sounds, tools/rom_sounds.py): each user downloads their own
+BizHawk*/
+
+# ROMs and game images
+*.32x
+*.cci
+*.3ds
+*.bin
+*.ndd
+
+# Converted data and game sounds
+*.vrm
+*.t3x
+*.vrs
+*.obj
+*.wav
+*.mp3
+*.pcm
+
+# Recordings, traces and captures (the app icons in Logo/ are part of the source)
+*.trace.txt
+*.mp4
+*.png
+!Logo/*.png
+
+# Firmware and Python caches
+dspfirm.cdc
+__pycache__/

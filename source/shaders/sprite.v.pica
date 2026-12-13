@@ -1,0 +1,35 @@
+; Shader do 2D (Docs/05_UI.md): sprites e imagens da interface. Quads em pixels da tela
+; (400 x 240 em cima, 320 x 240 embaixo), com a textura do atlas e uma cor por vértice (escurecer o logo, as
+; faixas e os fades em preto com alpha).
+;
+; Entradas: v0 posição (x, y em pixels, y = 0 em cima), v1 texcoord, v2 cor (4 bytes, 0..255)
+; Uniformes: projection (ortográfica da tela)
+
+.fvec projection[4]
+
+.constf consts1(0.0, 1.0, 0.5, 0.00392156862)
+.alias zeros consts1.xxxx
+.alias ones consts1.yyyy
+.alias inv255 consts1.wwww
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intex v1
+.alias incolor v2
+
+.proc main
+	mov r0.xy, inpos
+	mov r0.z, consts1.z
+	mov r0.w, ones
+	dp4 outpos.x, projection[0], r0
+	dp4 outpos.y, projection[1], r0
+	dp4 outpos.z, projection[2], r0
+	dp4 outpos.w, projection[3], r0
+	mov outtc0.xy, intex
+	mov outtc0.zw, zeros
+	mul outclr, inv255, incolor
+	end
+.end

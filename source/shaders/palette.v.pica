@@ -1,0 +1,115 @@
+; Shader de paleta no PICA200 (Docs/04_Render.md).
+; Toda a conta fica no vértice: a normal da face contra a luz escolhe de -4 a +3 tons a partir do índice de
+; paleta da face (o lit_colour do SH2), e o fragment só lê a textura da paleta (256 x 8).
+;
+; Entradas (os vértices do .vrm, Docs/03_Data.md):
+;   v0 posição (espaço do modelo), v1 normal da face, v2.x índice de paleta (+ 256 = polígono sem luz)
+; Uniformes:
+;   projection  a projeção (com o olho do 3D)
+;   modelView   modelo e vista juntos
+;   material.x  o v da paleta: 0,25 = metade opaca, 0,75 = metade com alpha 0,5 (material transparente)
+;   bias        viés de profundidade dos carros: x = unidades, y = near, z = 1 liga, 0 desliga
+;   biasOrigin  a origem do objeto no espaço da vista (xyz): a do carro inteiro para as peças do carro do jogador
+;   light       a direção da luz no espaço da vista (xyz), para onde ela vai
+;
+; Viés: x, y e w ficam os do ponto verdadeiro; só o z vem do ponto puxado na direção da câmera, por uma escala s.
+; A escala é uma só para o objeto inteiro (homotetia com centro na câmera), que recua a origem dele viés unidades:
+; s = clamp(1 - viés / distância da origem, 0, 1); e, por vértice, só onde o ponto recuado passaria do near:
+; s >= 1,02 x near / profundidade + 0,02. Com uma escala por objeto a ordem entre as peças do mesmo objeto não muda
+; (a janela traseira do Stock Car não passa do spoiler); o limite do near impede as rodas de entrarem no asfalto
+; perto da câmera. Com a projeção em perspectiva
+; (w = -z da vista), o z/w do ponto escalado vezes o w verdadeiro é dot(projection[2].xyz, v) + projection[2].w / s,
+; ou seja dp4(projection[2], (v, 1/s)). Com z = 0 fica o z de sempre, sem diferença de precisão na pista.
+;
+; Luz: na corrida a do SH2 vale no espaço da câmera, (0, -1, 0), caindo de cima; nos menus a câmera dos modelos
+; fica na origem, sem giro (vista = mundo). Com a normal no
+; espaço da vista, degrau = clamp(floor(4 x dot(normal, luz) + 0,001), -4, 3),
+; somado ao índice; o índice maior é o tom mais escuro. Sem luz (índice >= 256): índice - 256, sem degrau. A mesma
+; conta serve às submalhas VR_Unlit (todos os vértices delas têm a marca).
+
+.fvec projection[4], modelView[4], material, bias, light, biasOrigin
+
+.constf consts1(0.0, 1.0, 4.0, 0.001)
+.constf consts2(-4.0, 3.0, 255.5, 256.0)
+.constf consts3(0.5, 0.00390625, -1.0, 0.0)
+.constf consts4(1.02, 0.02, 0.0001, 0.0)
+.alias ones consts1.yyyy
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias innrm v1
+.alias inpal v2
+
+.proc main
+	; posição na vista
+	mov r0.xyz, inpos
+	mov r0.w, ones
+	dp4 r1.x, modelView[0], r0
+	dp4 r1.y, modelView[1], r0
+	dp4 r1.z, modelView[2], r0
+	mov r1.w, ones
+	dp4 outpos.x, projection[0], r1
+	dp4 outpos.y, projection[1], r1
+	dp4 r8.z, projection[2], r1
+	dp4 r8.w, projection[3], r1
+	mov outpos.w, r8.w
+
+	; viés: s = min(1, max(clamp(1 - viés / distância da origem, 0, 1), 1,02 x near / profundidade + 0,02))
+	mov r7.xyz, biasOrigin
+	dp3 r7.x, r7, r7
+	add r7.x, consts4.z, r7.x
+	rsq r7.x, r7.x
+	mul r7.x, bias.x, r7.x
+	mov r7.y, -r7.x
+	add r7.y, ones, r7.y
+	max r7.y, consts1.x, r7.y
+	max r9.w, consts4.z, r8.w
+	rcp r9.w, r9.w
+	mul r9.w, bias.y, r9.w
+	mul r9.w, consts4.x, r9.w
+	add r9.w, consts4.y, r9.w
+	max r7.y, r9.w, r7.y
+	min r7.y, ones, r7.y
+	rcp r10.w, r7.y
+	mov r10.xyz, r1.xyz
+	dp4 r10.x, projection[2], r10
+	; z = z + liga x (z puxado - z)
+	mov r10.y, -r8.z
+	add r10.x, r10.x, r10.y
+	mul r10.x, bias.z, r10.x
+	add outpos.z, r8.z, r10.x
+
+	; normal na vista, normalizada
+	dp3 r2.x, modelView[0], innrm
+	dp3 r2.y, modelView[1], innrm
+	dp3 r2.z, modelView[2], innrm
+	dp3 r3.x, r2, r2
+	rsq r3.x, r3.x
+	dp3 r4.x, light, r2
+	mul r4.x, r4.x, r3.x
+
+	; degrau = clamp(floor(4 x dot(normal, luz) + 0,001), -4, 3)
+	mul r4.x, consts1.z, r4.x
+	add r4.x, consts1.w, r4.x
+	flr r4.x, r4.x
+	max r4.x, consts2.x, r4.x
+	min r4.x, consts2.y, r4.x
+
+	; com luz = índice < 255,5; índice final = índice + com luz x (degrau + 256) - 256
+	sge r5.x, consts2.z, inpal.x
+	add r6.x, consts2.w, r4.x
+	mul r6.x, r6.x, r5.x
+	add r6.x, inpal.x, r6.x
+	add r6.x, -consts2.w, r6.x
+
+	; u = (índice + 0,5) / 256 no centro do texel; v = o da metade da paleta
+	add r6.x, consts3.x, r6.x
+	mul outtc0.x, consts3.y, r6.x
+	mov outtc0.y, material.x
+	mov outtc0.zw, consts1.xx
+	mov outclr, ones
+	end
+.end
