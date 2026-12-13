@@ -14,19 +14,18 @@ Current version: **0.8.0**.
 
 ## Features
 
-- all 5 tracks (Big Forest, Bay Bridge, Acropolis, Highland, Sand Park) and the 3 cars, with automatic and manual
-  transmission;
-- race, Time Attack, records, last-race replay, OPTIONS and NAME ENTRY;
-- OPTIONS pages for audio (master, engine, music and effects volume), video (opponent LOD, smooth sky, 3D depth) and
-  controls (remappable race buttons, including ZL/ZR);
-- a pause menu (CONTINUE / QUIT) on the bottom screen, with the video settings at hand (L + R + B);
-- the attract demos with the ranking, the logo and the Loading screen;
-- stereoscopic 3D, following the 3D slider;
-- the bottom screen with the track map and the HUD, as in the original;
-- the save is also written when the console goes to the HOME menu or to sleep;
-- an FPS counter in the corner of the bottom screen;
-- sound through the DSP: music, effects, voices and engine recorded from your ROM at build time, or your own (see
-  [Sound](#sound)).
+- **Faithful gameplay:** the race logic (physics, opponents, rules) is a translation of the original 68000 code,
+  checked tick by tick against the 32X game. The rendering is new, made for the 3DS: 60 FPS and stereoscopic 3D.
+- **Japanese extras:** with the Japanese ROM as well, you get the SEGA logo jingle, the Japanese logo and Bay Bridge
+  sky, the Acropolis cows and the Highland tractor, signs and strips.
+- **Custom sounds:** replace any music, effect, voice or engine sound with your own WAV or MP3 files
+  (see [Sound](#sound)).
+- **Smooth sky:** an optional filter (SMOOTH SKY) that removes the dithering from the backgrounds.
+- **Adjustable 3D:** set the depth to your liking (3D DEPTH), on top of the 3D slider.
+- **Analog steering** with the Circle Pad, and remappable buttons (including ZL/ZR).
+
+Also: all 5 tracks and the 3 cars, race, Time Attack, records, replay and NAME ENTRY, a pause menu, the bottom screen
+with the track map, and the save written on HOME or sleep.
 
 ## Performance
 
