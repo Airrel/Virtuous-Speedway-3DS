@@ -33,12 +33,12 @@ import wave
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   #com python -I a pasta do script não entra no caminho
 from vrpaths import ARM, EXTRACTED, private  # noqa: E402
+from convert_sounds import find_encoder  # noqa: E402  (o mesmo codificador dos outros sons: o pronto de tools/bin)
 #As gravações da ROM do usuário (tools/rom_sounds.py) ou, sem elas, as de corrida da pasta privada.
 RECORDINGS = os.path.join(EXTRACTED, "EngineSteps")
 if not os.path.exists(os.path.join(RECORDINGS, "steps_car0.txt")):
     RECORDINGS = private("LAB", "Reference", "RaceTrace")
 GAIN = 3.007
-ENCODER = os.path.join(ARM, "build", "tools", "dspadpcm.exe")
 TMP = os.path.join(ARM, "build", "tmp")
 
 FRAME = 735          # amostras por quadro a 44,1 kHz
@@ -174,13 +174,16 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     out = os.path.join(os.path.abspath(sys.argv[1]), "sound", "EngineLoops32X")
     force = "--force" in sys.argv
-    if not RECORDINGS or not os.path.exists(ENCODER):
-        print("motor 32X: sem as gravações do motor (tools/rom_sounds.py, precisa do BizHawk) ou sem o "
-              "tools/dspadpcm; sem loops do motor")
+    if not RECORDINGS:
+        print("32X engine: no engine recordings (tools/rom_sounds.py, needs BizHawk); no engine loops")
+        return
+    encoder = find_encoder()
+    if not encoder:
+        print("32X engine: no encoder (tools/dspadpcm); no engine loops")
         return
     os.makedirs(out, exist_ok=True)
     os.makedirs(TMP, exist_ok=True)
-    stamp = max(os.path.getmtime(os.path.abspath(__file__)), os.path.getmtime(ENCODER))
+    stamp = max(os.path.getmtime(os.path.abspath(__file__)), os.path.getmtime(encoder))
     jobs = []
     for name, rec, f_idle, idle_period, step, top, slow in CARS:
         wav = os.path.join(RECORDINGS, "steps_car%d.wav" % rec)
@@ -192,7 +195,7 @@ def main():
                 jobs.append(name)
                 break
     if not jobs:
-        print("motor 32X: nada a refazer")
+        print("32X engine: nothing to redo")
         return
     loops = {}
     for name, rec, f_idle, idle_period, step, top, slow in CARS:
@@ -205,7 +208,7 @@ def main():
                 count[int(v)] = count.get(int(v), 0) + 1
         for v in values(top):
             if slow and count[v] < SLOW[1] + LOCAL + 60:
-                raise SystemExit("motor 32X: a gravação do %s tem só %d quadros por degrau (refaça com o "
+                raise SystemExit("32X engine: the %s recording has only %d frames per step (redo it with "
                                  "tools/rom_sounds.py --force)" % (name, count[v]))
             end = first[v] + (count[v] - 2 if slow else 38)
             seg = [float(s) for s in x[(first[v] + 8) * FRAME:end * FRAME]]
@@ -225,9 +228,9 @@ def main():
             pcm = os.path.join(TMP, "engine.pcm")
             with open(pcm, "wb") as f:
                 f.write(y.tobytes())
-            subprocess.run([ENCODER, os.path.join(out, "%s_%04X.vrs" % (name, v)), str(RATE), "0", pcm], check=True)
-        print("motor 32X: %s, %d loops" % (name, len(values(top))))
-    print("motor 32X: ganho %.3f" % gain)
+            subprocess.run([encoder, os.path.join(out, "%s_%04X.vrs" % (name, v)), str(RATE), "0", pcm], check=True)
+        print("32X engine: %s, %d loops" % (name, len(values(top))))
+    print("32X engine: gain %.3f" % gain)
 
 
 if __name__ == "__main__":

@@ -23,17 +23,17 @@ def main():
     out = os.path.join(os.path.abspath(sys.argv[1]), "models", "PitCrew", "Sequences.txt")
     with open(SOURCE, encoding="utf-8") as f:
         sequences = json.load(f)["sequences"]
-    assert len(sequences) == CREWS, "mecânicos: %d" % len(sequences)
+    assert len(sequences) == CREWS, "pit crew: %d" % len(sequences)
     lines = []
     for crew in sequences:
-        assert len(crew) == FRAMES, "quadros: %d" % len(crew)
+        assert len(crew) == FRAMES, "frames: %d" % len(crew)
         for frame in crew:
             assert len(frame) == SLOTS
             lines.append(" ".join(str(int(n[len("Frame_"):])) if n else "-1" for n in frame))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
-    print("mecânicos: %d quadros" % len(lines))
+    print("pit crew: %d frames" % len(lines))
 
 
 if __name__ == "__main__":

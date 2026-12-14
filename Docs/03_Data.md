@@ -2,7 +2,7 @@
 
 Python converters (`tools/`) turn the data extracted from the ROM (`extracted/`, from `tools/extractor.py`) and the
 sounds into binary formats ready for the 3DS, in `build/romfs`. The folders are those of `tools/vrpaths.py`
-(`02_Build.md`, "Folders"). The content is derived from the ROM: it stays only in the build folder, never in the source
+(`02_Build.md`, "Settings"). The content is derived from the ROM: it stays only in the build folder, never in the source
 code. `build3ds.bat` runs everything through `tools/make_romfs.py`, and each converter redoes only what
 changed (`--force` redoes everything).
 
@@ -74,11 +74,13 @@ Sources, in order:
    points in `loops.txt`; `06_Sound.md`);
 2. your `sound/` folder, whose files replace the ROM ones with the same name (without the extension).
 
-Without either, or without a compiler for the encoder, the converter warns and the game runs silent.
+Without either, the converter warns and the game runs silent.
 
-The encoder is `tools/dspadpcm/dspadpcm.cpp`, compiled on the PC by `tools/build_tools.bat` (MSVC, into
-`build/tools`). `convert_sounds.py` rebuilds it by itself when the executable is missing or the source changes. The
-algorithm is the standard DSPADPCM one: 8 coefficient pairs per channel and frames of 14 samples in 8 bytes. With
+The encoder is `tools/dspadpcm/dspadpcm.cpp`. It comes prebuilt as `tools/bin/dspadpcm.exe`, with the SHA-256 of the
+source it was compiled from in `tools/bin/dspadpcm.sha256`. `convert_sounds.py` uses `build/tools/dspadpcm.exe` if it
+is newer than the source, else the prebuilt one if the hash matches, and only otherwise compiles the source with
+`tools/build_tools.bat` (MSVC, into `build/tools`; see `02_Build.md`, "The sound encoder").
+The algorithm is the standard DSPADPCM one: 8 coefficient pairs per channel and frames of 14 samples in 8 bytes. With
 `--verify`, the script decodes each `.vrs` of up to 20 s back and measures the signal-to-noise ratio against the input
 PCM (the check decoder is pure Python). Pure tones (such as the start lights) score low with any ADPCM.
 
@@ -104,7 +106,8 @@ of the 0/1 loop flag.
 ### MP3
 
 MP3 files in `sound/` (for example a soundtrack or engine sounds) are decoded with ffmpeg: the one named by
-`VR_FFMPEG`, or `ffmpeg` from the PATH. Without it, the MP3s are left out with a warning. The rate is the MP3's own.
+the `ffmpeg` setting of `build.ini`, or `ffmpeg` from the PATH. Without it, the MP3s are left out with a warning. The
+rate is the MP3's own.
 
 A full MP3 soundtrack is large (a 6-minute stereo track takes about 18 MB as DSP-ADPCM), so music is never loaded whole:
 `vraudio::MusicStream` reads it from the romfs in chunks (`06_Sound.md`).

@@ -95,8 +95,8 @@ BizHawk.
 
 **`tools/rom_sounds.py` + `tools/record_sounds.lua`** (run by `make_romfs.py` before `convert_sounds.py`):
 
-- BizHawk is found through `VR_BIZHAWK` or a `BizHawk*` folder in the project (see `tools/vrpaths.py`); without it, the
-  script warns and the build goes on without ROM sounds.
+- BizHawk is found through the `bizhawk` setting of `build.ini` or a `BizHawk*` folder in the project (see
+  `tools/vrpaths.py`); without it, the script warns and the build goes on without ROM sounds.
 - EmuHawk opens the USA ROM (found by MD5) with the audio dump on (`--dump-type=wave`, 44.1 kHz, 735 samples per
   frame). The Lua script only plays back a schedule (`build/tmp/rom_sounds_schedule.txt`): buttons and writes to the
   68000 RAM per frame.
@@ -160,9 +160,10 @@ accelerating does not keep replaying the start of the cycle.
 ### Sound names and the user's `sound/` folder
 
 `tools/convert_sounds.py` reads `extracted/Sound` (the ROM recordings) first and then the user's `sound/` folder
-(`VR_SOUND`): each file there replaces the ROM one with the same name (without extension). Changing the source redoes
-the `.vrs` (`build/romfs_sound_sources.txt`). Files are 16-bit WAV or MP3 (MP3 needs ffmpeg, from `VR_FFMPEG` or the
-`PATH`); the original rate is kept, effects and voices are converted to mono and music stays stereo.
+(the `sound` setting of `build.ini`): each file there replaces the ROM one with the same name (without extension).
+Changing the source redoes the `.vrs` (`build/romfs_sound_sources.txt`). Files are 16-bit WAV or MP3 (MP3 needs ffmpeg,
+from the `ffmpeg` setting or the `PATH`); the original rate is kept, effects and voices are converted to mono and
+music stays stereo.
 
 | Folder | Files |
 |---|---|

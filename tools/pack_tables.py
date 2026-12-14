@@ -31,7 +31,7 @@ def main():
         out.append(struct.pack("<%di" % len(value), *value))
     with open(sys.argv[2], "wb") as f:
         f.write(b"".join(out))
-    print("%d entradas -> %s" % (len(entries), sys.argv[2]))
+    print("%d entries -> %s" % (len(entries), sys.argv[2]))
 
 
 if __name__ == "__main__":

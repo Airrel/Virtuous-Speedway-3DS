@@ -49,11 +49,11 @@ def parse_obj(path):
             groups.append(current)
         elif kind == "usemtl":
             if parts[1] not in MATERIALS:
-                raise ValueError("%s: material desconhecido %s" % (path, parts[1]))
+                raise ValueError("%s: unknown material %s" % (path, parts[1]))
             material = MATERIALS[parts[1]]
         elif kind == "f":
             if len(parts) != 4:
-                raise ValueError("%s: face com %d cantos (o extrator só grava triângulos)" % (path, len(parts) - 1))
+                raise ValueError("%s: face with %d corners (extractor only writes triangles)" % (path, len(parts) - 1))
             if current is None:
                 current = ("default", [[], [], []])
                 groups.append(current)
@@ -90,7 +90,7 @@ def convert(src, dst):
                     total_indices += 1
             ranges.append((first_index - 0, total_indices - first_index))
         if len(local) > 65535:
-            raise ValueError("%s: grupo %s com %d vértices (índices de 16 bits)" % (src, name, len(local)))
+            raise ValueError("%s: group %s with %d vertices (16-bit indices)" % (src, name, len(local)))
         lo = [1e30] * 3
         hi = [-1e30] * 3
         for v, vt, vn in local:
@@ -144,12 +144,12 @@ def main():
         g, v, i = convert(src, dst)
         done += 1
         if rel.startswith("tracks"):
-            print("  %s: %d grupos, %d vértices, %d triângulos" % (rel, g, v, i // 3))
+            print("  %s: %d groups, %d vertices, %d triangles" % (rel, g, v, i // 3))
     index = os.path.join(out, "models", "index.txt")
     os.makedirs(os.path.dirname(index), exist_ok=True)
     with open(index, "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(listed) + "\n")
-    print("modelos: %d convertidos, %d no total" % (done, len(listed)))
+    print("models: %d converted, %d in total" % (done, len(listed)))
 
 
 if __name__ == "__main__":

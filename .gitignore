@@ -12,8 +12,8 @@ rom/
 extracted/
 sound/
 
-# Paths of the machine that builds (build3ds.bat)
-build3ds.local.bat
+# The settings of the machine that builds (the commented template, build.example.ini, is part of the source)
+build.ini
 
 # The user's BizHawk (records the ROM's sounds, tools/rom_sounds.py): each user downloads their own
 BizHawk*/

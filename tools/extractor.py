@@ -300,13 +300,13 @@ class Rom:
         a = address & ~0x20000000
         if 0x02000000 <= a < 0x02000000 + len(self.data):
             return a - 0x02000000
-        raise ValueError("endereço SH2 fora da ROM: 0x%08X" % address)
+        raise ValueError("SH2 address outside the ROM: 0x%08X" % address)
 
     def from_68000(self, address):
         """Endereço do 68000 no modo 32X -> offset na ROM (só a janela fixa $880000..$8FFFFF)."""
         if 0x880000 <= address < 0x900000:
             return address - 0x880000
-        raise ValueError("endereço 68000 fora da janela fixa: 0x%06X" % address)
+        raise ValueError("68000 address outside the fixed window: 0x%06X" % address)
 
 
 def offset_modelo_carro(rom, value, type_index):
@@ -379,7 +379,7 @@ def read_model(rom, offset):
         indices = slots[:3] if triangle else slots[:4]
         for i in indices:
             if i >= n:
-                raise ValueError("modelo em 0x%X: índice de vértice %d >= %d" % (offset, i, n))
+                raise ValueError("model at 0x%X: vertex index %d >= %d" % (offset, i, n))
         polygons.append(Polygon(color >> 8, list(indices), normal, (color & 2) != 0, (header & 0x10) == 0))
     return vertices, polygons
 
@@ -1252,7 +1252,7 @@ def from_68000_banks(address):
         return address - 0x880000
     if 0x900000 <= address < 0xA00000:
         return address - 0x800000  # banco 1
-    raise ValueError("endereço 68000 fora da ROM: 0x%06X" % address)
+    raise ValueError("68000 address outside the ROM: 0x%06X" % address)
 
 
 def write_collision(rom, track, folder):
@@ -1280,7 +1280,7 @@ def write_collision(rom, track, folder):
         alt_map = from_68000_banks(rom.long(COLLISION_ALT_TABLE + 8 * track))
         alt_data = from_68000_banks(rom.long(COLLISION_ALT_TABLE + 8 * track + 4))
         if alt_data < end or (alt_data - data) % 2 != 0:
-            raise ValueError("dados alternativos de colisão fora do esperado: %X (fim %X)" % (alt_data, end))
+            raise ValueError("alternate collision data not where expected: %X (end %X)" % (alt_data, end))
         shift = (alt_data - data) // 2
         words = [rom.word(alt_map + 2 * i) + shift for i in range(64 * 64)]
         map_bytes += struct.pack(">%dH" % len(words), *words)
@@ -1301,7 +1301,7 @@ def write_segments(rom, track, folder):
     oponentes ficam antes da do jogador, entre o centro e ela; nas outras, a do jogador é a primeira."""
     p = [from_68000_banks(rom.long(SEGMENTS_TABLE + 20 * track + 4 * k)) for k in range(5)]
     center, line, target, box, racing_line = p  # ordem do bloco: $C700, $C704, $C708, $C70C, +$18
-    assert target < line < center < racing_line < box, "ordem dos trechos diferente do esperado"
+    assert target < line < center < racing_line < box, "segment order differs from what was expected"
     line_number = center - line
     max_index = max(rom.data[line:line + line_number]) + 3
     parts = [rom.data[target:line], rom.data[line:center], rom.data[center:racing_line],
@@ -1315,7 +1315,7 @@ def write_segments(rom, track, folder):
     offsets.append(pos)
     lanes, step = opponent_lines(rom, track)
     if not center <= lanes or lanes + 4 * step > box:
-        raise ValueError("linhas dos oponentes fora do esperado: %X" % lanes)
+        raise ValueError("opponent lanes not where expected: %X" % lanes)
     offsets += [offsets[2] + lanes - center, step]
     with open(os.path.join(folder, "Segments.bytes"), "wb") as f:
         f.write(struct.pack(">8H", *offsets))
@@ -1508,7 +1508,7 @@ def nemesis(data, p):
                 nybbles.extend([v] * count)
                 break
         else:
-            raise ValueError("Nemesis: código inválido perto de 0x%06X" % (st["pos"] >> 3))
+            raise ValueError("Nemesis: invalid code near 0x%06X" % (st["pos"] >> 3))
     out = bytearray()
     previous = 0
     for r in range(tiles * 8):
@@ -1645,7 +1645,7 @@ def extract_tables(rom, args, md5):
             return address - 0x880000
         if 0x900000 <= address < 0xA00000:
             return address - 0x800000  # banco 1
-        raise ValueError("endereço 68000 fora da ROM: 0x%06X" % address)
+        raise ValueError("68000 address outside the ROM: 0x%06X" % address)
 
     output = {"rom_md5": md5}
     for name, off, n, signed in PHYSICS_TABLES:
@@ -1759,7 +1759,7 @@ def extract_tables(rom, args, md5):
             f.write(rom.data[corners:corners + CORNERS_BYTES])
     with open(os.path.join(folder, "Physics.json"), "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False)
-    print("tabelas: %d tabelas e %d carros -> %s" % (len(PHYSICS_TABLES), len(cars), folder))
+    print("tables: %d tables and %d cars -> %s" % (len(PHYSICS_TABLES), len(cars), folder))
 
 
 # Logo da tela de título ("V.R. Virtua Racing DELUXE"), desenhado pelo SH2 no fim da demo: dois sprites de
@@ -1932,7 +1932,7 @@ def extract_demo_overlay(rom, folder, colors):
         x += width
         row_height = max(row_height, height)
     if y + row_height > OVERLAY_TEXTURE:
-        raise ValueError("DemoOverlay: os sprites não cabem na textura")
+        raise ValueError("DemoOverlay: the sprites do not fit in the texture")
     lines = [b"".join(bytes(colors[c]) + b"\xff" if c else b"\x00\x00\x00\x00" for c in row)
              for row in atlas]
     write_png(os.path.join(folder, "DemoOverlay.png"), OVERLAY_TEXTURE, OVERLAY_TEXTURE, lines)
@@ -2076,9 +2076,9 @@ def extract_race_hud(rom, folder, colors):
     end_first.append(len(end_quads) // 4)
     y += 5
     if y > HUD_TEXTURE_HEIGHT:
-        raise ValueError("RaceHud: o atlas não cabe na textura (y = %d)" % y)
+        raise ValueError("RaceHud: the atlas does not fit in the texture (y = %d)" % y)
     height = HUD_TEXTURE if y <= HUD_TEXTURE else HUD_TEXTURE_HEIGHT
-    print("RaceHud: atlas %d x %d, usado até a linha %d" % (size, height, y))
+    print("RaceHud: atlas %d x %d, used up to row %d" % (size, height, y))
     needle_records = []
     for t in range(len(CAR_BASES)):
         a = HUD_NEEDLE_RECORD + 20 * t
@@ -2175,7 +2175,7 @@ def extract_sega_logo(rom, folder, first=SEGA_LOGO_FIRST, table=SEGA_LOGO_FRAMES
     tw, th = SEGA_LOGO_TEXTURE
     per_row = tw // width
     if (len(pictures) + per_row - 1) // per_row * height > th:
-        raise ValueError("SegaLogo: as imagens não cabem na textura")
+        raise ValueError("SegaLogo: the images do not fit in the texture")
     atlas = [[bytes((0, 0, 0, 255))] * tw for _ in range(th)]
     rects = []
     for i, (colors, rows) in enumerate(pictures):
@@ -2190,7 +2190,7 @@ def extract_sega_logo(rom, folder, first=SEGA_LOGO_FIRST, table=SEGA_LOGO_FRAMES
               "position": [left, SEGA_LOGO_LINE + top]}
     with open(os.path.join(folder, "SegaLogo.json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("logo SEGA: %d imagens de %d x %d, %d quadros -> %s" % (len(pictures), width, height, count, folder))
+    print("SEGA logo: %d images of %d x %d, %d frames -> %s" % (len(pictures), width, height, count, folder))
 
 
 # MODE SELECT. Instalação $8926D2:
@@ -2427,7 +2427,7 @@ def extract_mode_select(rom, args):
     }
     with open(os.path.join(folder, "ModeSelect.json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("MODE SELECT: fundo, atlas de %d x %d e %d modelos -> %s" % (size, size, len(models), folder))
+    print("MODE SELECT: background, %d x %d atlas and %d models -> %s" % (size, size, len(models), folder))
 
 
 # NAME ENTRY e RESULT. O fundo do Mega
@@ -2578,7 +2578,7 @@ def extract_records(rom, args):
                 best = (u, v)
         u, v = best
         if v + height > size:
-            raise ValueError("Records: o atlas de %d não comporta as imagens" % size)
+            raise ValueError("Records: the %d atlas cannot hold the images" % size)
         for y in range(height):
             for x in range(width):
                 c = rows[y][x]
@@ -2609,7 +2609,7 @@ def extract_records(rom, args):
     })
     with open(os.path.join(folder, "Records.json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("NAME ENTRY / RESULT: %d imagens num atlas de %d x %d -> %s" % (len(images), size, size, folder))
+    print("NAME ENTRY / RESULT: %d images in a %d x %d atlas -> %s" % (len(images), size, size, folder))
 
 
 # OPTIONS ($893054, laço $893312). O fundo
@@ -2769,7 +2769,7 @@ def options_volume(labels, value_rows):
         rows, base = source(name, row)
         glyphs = text_glyphs(rows)
         if len(glyphs) != count:
-            raise ValueError("OPTIONS: %s %d tem %d letras, esperava %d" % (name, row, len(glyphs), count))
+            raise ValueError("OPTIONS: %s %d has %d letters, expected %d" % (name, row, len(glyphs), count))
         g = glyphs[index]
         if recolor:
             g = {p: c - base + OPTIONS_LABEL_INK for p, c in g.items()}
@@ -2827,7 +2827,7 @@ def options_extra(data, labels, value_rows):
         base = min(c for r in rows for c in r if c)
         found = text_glyphs(rows)
         if len(found) != count:
-            raise ValueError("OPTIONS: %s %d tem %d letras, esperava %d %s" % (name, row, len(found), count, [(min(x for x, y in g), max(x for x, y in g)) for g in found]))
+            raise ValueError("OPTIONS: %s %d has %d letters, expected %d %s" % (name, row, len(found), count, [(min(x for x, y in g), max(x for x, y in g)) for g in found]))
         return {p: c - base + ink for p, c in found[index].items()}
 
     def compose(text, ink):
@@ -2882,7 +2882,7 @@ def options_extra(data, labels, value_rows):
     cells = [[list(b[i * 192 + y * 12:i * 192 + (y + 1) * 12]) for y in range(16)] for i in range(10)]
     used = sorted({c for cell in cells for r in cell for c in r if c})
     if len(used) > 4:
-        raise ValueError("OPTIONS: os dígitos usam %d cores (%s), esperava até 4" % (len(used), used))
+        raise ValueError("OPTIONS: the digits use %d colors (%s), expected at most 4" % (len(used), used))
     remap = {c: value_ink + i for i, c in enumerate(used)}
     for i, cell in enumerate(cells):
         rows = [[remap[c] if c else 0 for c in r] for r in cell]
@@ -2987,7 +2987,7 @@ def extract_options(rom, args):
                 best = (u, v)
         u, v = best
         if v + height > 2 * size:
-            raise ValueError("Options: o atlas não comporta as imagens")
+            raise ValueError("Options: the atlas cannot hold the images")
         for y in range(height):
             for x in range(width):
                 atlas[v + y][(u + x) * 4:(u + x) * 4 + 4] = bytes(rows[y][x])
@@ -3031,7 +3031,7 @@ def extract_options(rom, args):
     })
     with open(os.path.join(folder, "Options.json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("OPTIONS: %d imagens num atlas de %d x %d -> %s" % (len(images), size, atlas_height, folder))
+    print("OPTIONS: %d images in a %d x %d atlas -> %s" % (len(images), size, atlas_height, folder))
 
 
 # RECORDS do MODE SELECT ($891D0A, laço $892056). O fundo do Mega Drive é o do MODE SELECT (xadrez, paleta
@@ -3143,7 +3143,7 @@ def extract_rankings(rom, args):
                 best = (u, v)
         u, v = best
         if v + height > size:
-            raise ValueError("Rankings: o atlas de %d não comporta as imagens" % size)
+            raise ValueError("Rankings: the %d atlas cannot hold the images" % size)
         for y in range(height):
             for x in range(width):
                 atlas[v + y][(u + x) * 4:(u + x) * 4 + 4] = bytes(rows[y][x])
@@ -3175,7 +3175,7 @@ def extract_rankings(rom, args):
     })
     with open(os.path.join(folder, "Rankings.json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("RECORDS: %d imagens num atlas de %d x %d -> %s" % (len(images), size, size, folder))
+    print("RECORDS: %d images in a %d x %d atlas -> %s" % (len(images), size, size, folder))
 
 
 # CAR SELECT + TRANSMISSION ($88E5CE) e COURSE SELECT ($88D48A). O fundo do Mega Drive é o do MODE SELECT
@@ -3343,7 +3343,7 @@ def extract_select_screen(rom, args, name, spec):
                 best = (u, v)
         u, v = best
         if v + height > size:
-            raise ValueError("%s: o atlas de %d não comporta as imagens" % (name, size))
+            raise ValueError("%s: the %d atlas cannot hold the images" % (name, size))
         for y in range(height):
             for x in range(width):
                 atlas[v + y][(u + x) * 4:(u + x) * 4 + 4] = bytes(rows[y][x])
@@ -3411,7 +3411,7 @@ def extract_select_screen(rom, args, name, spec):
                    "camera": MODE_SELECT_CAMERA, "light": MODE_SELECT_LIGHT})
     with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8") as f:
         json.dump(layout, f)
-    print("%s: %d imagens num atlas de %d x %d e %d modelos -> %s" % (name, len(images), size, size,
+    print("%s: %d images in a %d x %d atlas and %d models -> %s" % (name, len(images), size, size,
                                                                     len(models), folder))
 
 
@@ -3446,12 +3446,12 @@ def extract_title(rom, args):
         with open(args.rom_jp, "rb") as f:
             data = f.read()
         if hashlib.md5(data).hexdigest() != ROM_JP_MD5 and not args.force:
-            print("ROM japonesa inesperada (MD5 %s): logo SEGA da americana." % hashlib.md5(data).hexdigest())
+            print("Unexpected Japanese ROM (MD5 %s): SEGA logo from the USA one." % hashlib.md5(data).hexdigest())
             extract_sega_logo(rom, folder, *SEGA_LOGO_USA)
         else:
             extract_sega_logo(Rom(data), folder)
     else:
-        print("sem a ROM japonesa: logo SEGA da americana")
+        print("no Japanese ROM: SEGA logo from the USA one")
         extract_sega_logo(rom, folder, *SEGA_LOGO_USA)
     print("logo: %d x %d -> %s" % (TITLE_LOGO_WIDTH, 2 * TITLE_LOGO_HALF, folder))
 
@@ -3462,7 +3462,7 @@ def write_title_texture(file_path, picture, colors):
     lines = []
     for y, row in enumerate(picture):
         if len(row) != TITLE_LOGO_WIDTH:
-            raise ValueError("%s: linha %d com %d pixels" % (file_path, y, len(row)))
+            raise ValueError("%s: row %d with %d pixels" % (file_path, y, len(row)))
         line = b"".join(bytes(colors[c]) + b"\xff" for c in row)
         lines.append(line + black * (width - TITLE_LOGO_WIDTH))
     lines += [black * width] * (height - len(lines))
@@ -3599,8 +3599,8 @@ def extract_models(rom, args, md5):
             previews = os.path.join(args.output, "Previews")
             os.makedirs(previews, exist_ok=True)
             write_sheet(os.path.join(previews, "Models_%s.png" % folder.replace("/", "_")), models, colors)
-        print("%s: %d modelos" % (folder, len(entries)))
-    print("modelos: %d -> %s" % (total, base))
+        print("%s: %d models" % (folder, len(entries)))
+    print("models: %d -> %s" % (total, base))
 
 
 def pit_crew_sequences(rom, entries):
@@ -3621,7 +3621,7 @@ def pit_crew_sequences(rom, entries):
                     continue
                 off = rom.from_sh2(v)
                 if off not in names:
-                    raise ValueError("modelo da equipe fora do catálogo: 0x%06X" % off)
+                    raise ValueError("pit crew model outside the catalog: 0x%06X" % off)
                 slots.append(names[off])
             frames.append(slots)
         crews.append(frames)
@@ -3646,7 +3646,7 @@ def default_jp_rom():
 def extract_track(rom, args, md5):
     """Uma pista (args.track): OBJ, colisão, trechos, céu, paleta e o JSON."""
     if not 0 <= args.track < len(GRIDS):
-        print("--track deve ser de 0 a %d" % (len(GRIDS) - 1))
+        print("--track must be 0 to %d" % (len(GRIDS) - 1))
         return 1
     if args.palette is None:
         args.palette = args.track  #conferido em Big Forest: paleta 0 = lago azul, paleta 1 = lago vermelho
@@ -3664,7 +3664,7 @@ def extract_track(rom, args, md5):
     jp_cells = TRACK_CELLS_FROM_JP.get(args.track, ())
     jp_rom = load_jp_rom(args) if jp_cells else None
     if jp_cells and jp_rom is None:
-        print("%s: sem a ROM japonesa, as células %s saem da americana" % (TRACK_NAMES[args.track], jp_cells))
+        print("%s: no Japanese ROM, cells %s come from the USA one" % (TRACK_NAMES[args.track], jp_cells))
     for line in range(GRID_SIDE):
         for column in range(GRID_SIDE):
             address = rom.long(grid + 4 * (GRID_SIDE * line + column))
@@ -3725,20 +3725,20 @@ def extract_track(rom, args, md5):
     ])
 
     size = write_collision(rom, args.track, folder)
-    print("%s: colisão = mapa 64 x 64 + %d bytes de polígonos de superfície" % (name, size))
+    print("%s: collision = 64 x 64 map + %d bytes of surface polygons" % (name, size))
     segments, points = write_segments(rom, args.track, folder)
-    print("%s: %d trechos, linha de corrida com %d pontos" % (name, segments, points))
-    sky_rom, sky_tables, sky_from = rom, None, "americana"
+    print("%s: %d segments, racing line with %d points" % (name, segments, points))
+    sky_rom, sky_tables, sky_from = rom, None, "USA"
     if args.track in SKY_FROM_JP:
         jp = jp_rom if jp_rom is not None else load_jp_rom(args)
         if jp is not None:
-            sky_rom, sky_tables, sky_from = jp, SKY_TABLES_JP, "japonesa"
+            sky_rom, sky_tables, sky_from = jp, SKY_TABLES_JP, "Japanese"
         if sky_tables is None:
-            print("%s: sem a ROM japonesa, o céu sai da americana" % name)
+            print("%s: no Japanese ROM, the sky comes from the USA one" % name)
     # O céu sem pontilhado (a opção SMOOTH SKY da VIDEO SETTINGS), ao lado do Sky.png.
     smooth_sky = os.path.join(folder, "SkySmooth.png")
     sky_w, sky_h = write_sky(sky_rom, args.track, folder, sky_tables, smooth_sky)
-    print("%s: céu (ROM %s) = plano de %d x %d células -> Sky.png e SkySmooth.png" % (name, sky_from, sky_w, sky_h))
+    print("%s: sky (%s ROM) = %d x %d cell plane -> Sky.png and SkySmooth.png" % (name, sky_from, sky_w, sky_h))
 
     partial = None if args.partial < 0 else args.partial
     colors = read_palette(rom, args.palette, partial)
@@ -3761,8 +3761,8 @@ def extract_track(rom, args, md5):
             "cells": cells, "polygons": total_polygons,
         }, f, indent=1, ensure_ascii=False)
 
-    print("%s: %d células em %d objetos, %d polígonos (%d elevados por estarem sobre outro, %d com face de trás, "
-          "%d invertidos) -> %s"
+    print("%s: %d cells in %d objects, %d polygons (%d raised for lying on another, %d with a back face, "
+          "%d flipped) -> %s"
           % (name, len(cells), len(obj.groups), total_polygons, obj.raised, back_count, flip_count, folder))
     return 0
 
@@ -3772,46 +3772,46 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-    ap = argparse.ArgumentParser(description="Extrai pista e paleta do Virtua Racing Deluxe (32X).")
+    ap = argparse.ArgumentParser(description="Extracts track and palette from Virtua Racing Deluxe (32X).")
     ap.add_argument("--rom", default=None,
-                    help="Virtua Racing Deluxe (USA) (padrão: a ROM com o MD5 dela na pasta rom/ do ARMPort)")
+                    help="Virtua Racing Deluxe (USA) (default: the ROM with its MD5 in the ARMPort rom/ folder)")
     ap.add_argument("--rom-jp", default=None,
-                    help="Virtua Racing Deluxe (Japan), opcional: o logo SEGA, o céu de Bay Bridge e detalhes do "
-                         "cenário (padrão: a ROM com o MD5 dela na pasta rom/)")
+                    help="Virtua Racing Deluxe (Japan), optional: the SEGA logo, the Bay Bridge sky and scenery "
+                         "details (default: the ROM with its MD5 in the rom/ folder)")
     ap.add_argument("--target", choices=["port", "track", "models", "tables", "ui", "all"], default="port",
-                    help="o que extrair (padrão: port, tudo o que o port usa, com as 5 pistas)")
-    ap.add_argument("--output", default=default_output_folder(), help="pasta de saída (padrão: extracted/ do ARMPort)")
-    ap.add_argument("--track", type=int, default=0, help="grade da pista, 0..4 (0 = Big Forest)")
+                    help="what to extract (default: port, everything the port uses, with the 5 tracks)")
+    ap.add_argument("--output", default=default_output_folder(), help="output folder (default: ARMPort extracted/)")
+    ap.add_argument("--track", type=int, default=0, help="track grid, 0..4 (0 = Big Forest)")
     ap.add_argument("--palette", type=int, default=None,
-                    help="paleta completa, 0..%d (padrão: a da pista; a 0 é a de Big Forest)" % (FULL_PALETTES - 1))
+                    help="full palette, 0..%d (default: the track's; 0 is Big Forest's)" % (FULL_PALETTES - 1))
     ap.add_argument("--partial", type=int, default=0,
-                    help="paleta parcial (cores 32..95), 0..%d; -1 para não aplicar" % (PARTIAL_PALETTES - 1))
+                    help="partial palette (colors 32..95), 0..%d; -1 to not apply" % (PARTIAL_PALETTES - 1))
     ap.add_argument("--scale", type=float, default=1.0,
-                    help="unidades de saída por unidade de mundo do original (uma célula = 64)")
+                    help="output units per original world unit (one cell = 64)")
     ap.add_argument("--elevation", type=float, default=LAYER_ELEVATION,
-                    help="elevação por camada dos polígonos sobrepostos no mesmo plano, em unidades de mundo")
+                    help="per-layer elevation of overlapping coplanar polygons, in world units")
     ap.add_argument("--block", type=int, default=4,
-                    help="células por lado em cada objeto da pista (4 = blocos de 4 x 4 células; 1 = uma por "
-                         "célula). No aparelho, 2 x 2 (69 objetos) fica mais lento que "
-                         "4 x 4 (24): no 3DS o draw call pesa mais que os vértices que o culling mais fino poupa")
-    ap.add_argument("--preview", action="store_true", help="grava também uma vista de cima em PNG")
-    ap.add_argument("--force", action="store_true", help="aceita ROM com MD5 diferente")
+                    help="cells per side in each track object (4 = blocks of 4 x 4 cells; 1 = one per "
+                         "cell). On hardware, 2 x 2 (69 objects) is slower than "
+                         "4 x 4 (24): on the 3DS a draw call costs more than the vertices finer culling saves")
+    ap.add_argument("--preview", action="store_true", help="also write a top-down PNG preview")
+    ap.add_argument("--force", action="store_true", help="accept a ROM with a different MD5")
     args = ap.parse_args()
     if args.rom is None:
         args.rom = vrpaths.find_rom(ROM_MD5)
         if args.rom is None:
-            print("Falta a ROM: ponha a sua cópia do Virtua Racing Deluxe (USA), .32x, MD5 %s, em %s"
+            print("ROM missing: put your copy of Virtua Racing Deluxe (USA), .32x, MD5 %s, in %s"
                   % (ROM_MD5, vrpaths.ROM_DIR))
             return 1
     if args.rom_jp is None:
         args.rom_jp = default_jp_rom()
-    print("ROM: %s%s" % (args.rom, "; JP: " + args.rom_jp if args.rom_jp else "; sem a JP (opcional)"))
+    print("ROM: %s%s" % (args.rom, "; JP: " + args.rom_jp if args.rom_jp else "; no JP (optional)"))
 
     with open(args.rom, "rb") as f:
         data = f.read()
     md5 = hashlib.md5(data).hexdigest()
     if len(data) != ROM_SIZE or md5 != ROM_MD5:
-        print("ROM inesperada (tamanho %d, MD5 %s). Esperada: Virtua Racing Deluxe (USA), MD5 %s."
+        print("Unexpected ROM (size %d, MD5 %s). Expected: Virtua Racing Deluxe (USA), MD5 %s."
               % (len(data), md5, ROM_MD5))
         if not args.force:
             return 1

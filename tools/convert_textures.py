@@ -20,8 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   #com python -I a pasta do script não entra no caminho
 from pngread import read_png  # noqa: E402
 
-from vrpaths import EXTRACTED  # noqa: E402
-TEX3DS = os.path.join(os.environ.get("DKP_WIN", r"P:\devkitPro"), "tools", "bin", "tex3ds.exe")
+from vrpaths import EXTRACTED, devkitpro  # noqa: E402
+TEX3DS = os.path.join(devkitpro(), "tools", "bin", "tex3ds.exe")   #o devkitPro do build.ini (padrão C:\devkitPro)
 
 
 def jobs():
@@ -43,7 +43,7 @@ def choose_format(src):
         return "rgb565", w, h
     if alphas <= {0, 255}:
         return "rgba5551", w, h
-    raise ValueError("%s: alpha parcial fora da paleta: %s" % (src, sorted(alphas)[:8]))
+    raise ValueError("%s: partial alpha outside the palette: %s" % (src, sorted(alphas)[:8]))
 
 
 def main():
@@ -64,7 +64,7 @@ def main():
         done += 1
     with open(os.path.join(out, "textures.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write("\n".join(listed) + "\n")
-    print("texturas: %d convertidas, %d no total" % (done, len(listed)))
+    print("textures: %d converted, %d in total" % (done, len(listed)))
 
 
 if __name__ == "__main__":

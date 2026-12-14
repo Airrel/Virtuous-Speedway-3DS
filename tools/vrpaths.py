@@ -1,47 +1,91 @@
-"""As pastas que as ferramentas do port usam (Docs/02_Build.md). O projeto se monta sozinho: tudo fica dentro da
-pasta dele, e cada pasta pode ser trocada por uma variável de ambiente.
+r"""As pastas e os programas que as ferramentas do port usam (Docs/02_Build.md). Tudo tem um padrão dentro da pasta do
+projeto ou no lugar de instalação comum; o build.ini (opcional, fora do git; modelo comentado em build.example.ini)
+troca o que tiver uma linha para isso. Nada é adivinhado procurando pastas: o que não é padrão vem do build.ini.
 
-  rom/        as ROMs do usuário (.32x; a USA é obrigatória, a JP opcional), achadas pelo MD5     VR_ROM_DIR
-  extracted/  a saída do tools/extractor.py (derivada da ROM: nunca vai para o repositório)       VR_EXTRACTED
-  sound/      os sons (WAV/MP3) que o usuário tiver; sem ela, o jogo sai sem som                  VR_SOUND
+  chave      padrão                                 para que serve
+  devkitpro  C:\devkitPro                           o devkitPro (make, tex3ds)
+  python     py -3 ou python do PATH                o Python (só o build3ds.bat lê esta)
+  rom        rom/                                   as ROMs (.32x; a USA é obrigatória, a JP opcional), achadas pelo MD5
+  extracted  extracted/                             a saída do tools/extractor.py (derivada da ROM)
+  sound      sound/                                 os sons próprios (WAV/MP3), que substituem os da ROM pelo nome
+  bizhawk    a pasta BizHawk* dentro do projeto     o BizHawk, que grava os sons da ROM (tools/rom_sounds.py)
+  ffmpeg     o ffmpeg do PATH                       decodifica os MP3 da pasta sound/
+  vcvars     o Visual Studio achado pelo vswhere    só para recompilar o codificador (tools/build_tools.bat)
+  deploy     (nenhum)                               pasta para onde copiar o .3dsx depois do build
+  pause      auto                                   esperar uma tecla no fim: yes, no ou auto (só com dois cliques)
+  emulator   (nenhum)                               o Azahar portátil dos testes do autor (tests/)
+  private    (nenhum)                               a pasta privada do autor, com o material de referência dos testes
 
-  BizHawk*/   o BizHawk do usuário, que grava os sons da ROM (tools/rom_sounds.py)            VR_BIZHAWK
-
-PRIVATE é uma pasta opcional do autor, fora do repositório, com material de referência: as ROMs, as gravações do
-original, os traces golden, o emulador e o BizHawk, usados pelos testes do autor (e, na falta dos da pasta do projeto, pelos
-sons). Vem de VR_PRIVATE ou, se ela estiver ali, da pasta acima do projeto; em outras máquinas é None, e as
-ferramentas que dependem dela avisam e param.
+Os caminhos relativos são relativos à pasta do projeto. Cada chave também pode vir de uma variável de ambiente (ENV,
+abaixo), que vale acima do build.ini: é para scripts e testes, não para o uso normal.
 Uso: sys.path.insert(0, <pasta tools>) e import vrpaths (com python -I a pasta do script não entra no caminho).
 """
+import configparser
+import glob
 import hashlib
 import os
+import shutil
 
 ARM = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+CONFIG = os.path.join(ARM, "build.ini")
+ENV = {"devkitpro": "DEVKITPRO_WIN", "python": "VR_PYTHON", "rom": "VR_ROM_DIR", "extracted": "VR_EXTRACTED",
+       "sound": "VR_SOUND", "bizhawk": "VR_BIZHAWK", "ffmpeg": "VR_FFMPEG", "vcvars": "VR_VCVARS",
+       "deploy": "VR_DEPLOY", "pause": "VR_PAUSE", "emulator": "VR_EMULATOR", "private": "VR_PRIVATE"}
 
 
-def _folder(variable, default):
-    return os.path.abspath(os.environ.get(variable) or default)
+def _read_config():
+    """As linhas do build.ini, chave -> valor (as seções só organizam o arquivo). Valores vazios contam como ausentes."""
+    if not os.path.exists(CONFIG):
+        return {}
+    parser = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(";", "#"))
+    with open(CONFIG, encoding="utf-8-sig") as f:
+        parser.read_file(f)
+    values = {}
+    for section in parser.sections():
+        for key, value in parser.items(section):
+            value = value.strip().strip('"')
+            if value:
+                values[key.lower()] = value
+    return values
 
 
-def _private():
-    p = os.environ.get("VR_PRIVATE")
-    if p:
-        return os.path.abspath(p)
-    up = os.path.normpath(os.path.join(ARM, ".."))
-    return up if os.path.isdir(os.path.join(up, "LAB")) else None
+SETTINGS = _read_config()
 
 
-PRIVATE = _private()
-ROM_DIR = _folder("VR_ROM_DIR", os.path.join(ARM, "rom"))
-EXTRACTED = _folder("VR_EXTRACTED", os.path.join(ARM, "extracted"))
-#Sem a pasta sound/ do projeto, usa os sons da pasta privada, se ela existir.
-_sound = os.path.join(ARM, "sound")
-if not os.environ.get("VR_SOUND") and not os.path.isdir(_sound) and PRIVATE:
-    _sound = os.path.join(PRIVATE, "Assets", "Sound")
-SOUND = _folder("VR_SOUND", _sound)
+def unknown_settings():
+    """As chaves do build.ini que nenhuma ferramenta lê (um erro de digitação, provavelmente)."""
+    return sorted(k for k in SETTINGS if k not in ENV)
+
+
+def setting(key, default=None):
+    """O valor de uma chave: a variável de ambiente, senão o build.ini, senão o padrão."""
+    return os.environ.get(ENV[key]) or SETTINGS.get(key) or default
+
+
+def path_setting(key, default=None):
+    """Como setting(), para caminhos: relativos à pasta do projeto, devolvidos absolutos (ou None)."""
+    value = setting(key)
+    if not value:
+        return os.path.abspath(default) if default else None
+    return os.path.abspath(os.path.join(ARM, os.path.expandvars(value)))
+
+
+PRIVATE = path_setting("private")
+ROM_DIR = path_setting("rom", os.path.join(ARM, "rom"))
+EXTRACTED = path_setting("extracted", os.path.join(ARM, "extracted"))
+SOUND = path_setting("sound", os.path.join(ARM, "sound"))
 
 ROM_USA_MD5 = "72b1ad0f949f68da7d0a6339ecd51a3f"   #Virtua Racing Deluxe (USA)
 ROM_JP_MD5 = "08cae0a96d9ee07001c6e1c247d407c6"    #Virtua Racing Deluxe (Japan)
+
+
+def devkitpro():
+    return path_setting("devkitpro", r"C:\devkitPro")
+
+
+def ffmpeg():
+    """O ffmpeg do build.ini, ou o do PATH, ou None."""
+    return path_setting("ffmpeg") or shutil.which("ffmpeg")
 
 
 def private(*parts):
@@ -56,30 +100,24 @@ def require_private(*parts):
     """Como private(), mas para as ferramentas que só existem na máquina do autor: sem o caminho, explica e sai."""
     p = private(*parts)
     if p is None:
-        raise SystemExit("Esta ferramenta precisa de %s, da pasta privada do autor (VR_PRIVATE): não faz "
-                         "parte do repositório." % "/".join(parts))
+        raise SystemExit("This tool needs %s, from the author's private folder (the 'private' setting in "
+                         "build.ini): it is not part of the repository." % "/".join(parts))
     return p
 
 
 def emulator():
-    """A pasta do Azahar portátil (VR_EMULATOR, ou Tools/Emulator da pasta privada), para os testes no emulador."""
-    import glob
-    if os.environ.get("VR_EMULATOR"):
-        return os.path.abspath(os.environ["VR_EMULATOR"])
-    found = glob.glob(os.path.join(require_private("Tools", "Emulator"), "azahar*-windows"))
-    if not found:
-        raise SystemExit("Sem o Azahar em Tools/Emulator (ou defina VR_EMULATOR)")
-    return found[0]
+    """A pasta do Azahar portátil dos testes no emulador (chave emulator)."""
+    p = path_setting("emulator")
+    if not p or not os.path.isdir(p):
+        raise SystemExit("The emulator tests need the 'emulator' setting in build.ini (the Azahar portable folder)")
+    return p
 
 
 def bizhawk():
-    """A pasta do BizHawk (com o EmuHawk.exe) que grava os sons da ROM (tools/rom_sounds.py): VR_BIZHAWK, ou uma pasta
-    BizHawk* dentro do projeto, ou uma da pasta de referência da pasta privada. None se não houver."""
-    import glob
-    candidates = [os.environ["VR_BIZHAWK"]] if os.environ.get("VR_BIZHAWK") else []
-    candidates += sorted(glob.glob(os.path.join(ARM, "BizHawk*")), reverse=True)
-    if PRIVATE:
-        candidates += sorted(glob.glob(os.path.join(PRIVATE, "LAB", "Reference", "BizHawk*")), reverse=True)
+    """A pasta do BizHawk (com o EmuHawk.exe) que grava os sons da ROM (tools/rom_sounds.py): a chave bizhawk, ou uma
+    pasta BizHawk* dentro do projeto (o passo a passo do README: basta extrair o zip ali). None se não houver."""
+    p = path_setting("bizhawk")
+    candidates = [p] if p else sorted(glob.glob(os.path.join(ARM, "BizHawk*")), reverse=True)
     for c in candidates:
         if os.path.isfile(os.path.join(c, "EmuHawk.exe")):
             return os.path.abspath(c)
@@ -87,9 +125,9 @@ def bizhawk():
 
 
 def find_rom(md5, folders=None):
-    """A ROM com esse MD5 numa das pastas (padrão: rom/ e a pasta de referência da pasta privada), qualquer nome."""
+    """A ROM com esse MD5 numa das pastas (padrão: a pasta rom), qualquer nome."""
     if folders is None:
-        folders = [ROM_DIR] + ([os.path.join(PRIVATE, "LAB", "Reference")] if PRIVATE else [])
+        folders = [ROM_DIR]
     for folder in folders:
         if not os.path.isdir(folder):
             continue

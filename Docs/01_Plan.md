@@ -30,12 +30,15 @@ source/audio/       sound through ndsp: AudioVoice (voices and streaming), RaceS
 source/flow/        the flow: Game (the game manager), one scene per file (Logo, Demo, Menu, Loading, Race, Records),
                     MenuRig, OptionsPanel, SaveSystem, RaceReplay, Settings
 source/debug/       SimTrace, DataCheck, InputScript (sdmc:/vrport/keys.txt), SoundCapture
-tools/              ROM extractor (extractor.py), converters and packers (convert_*.py, pack_*.py, make_romfs.py),
-                    ROM sound recording (rom_sounds.py + record_sounds.lua), engine_loops.py, vrpaths.py,
-                    the DSP-ADPCM encoder source (dspadpcm/) and build_tools.bat
+tools/              the build steps (build.py, called by build3ds.bat), ROM extractor (extractor.py), converters and
+                    packers (convert_*.py, pack_*.py, make_romfs.py), ROM sound recording (rom_sounds.py +
+                    record_sounds.lua), engine_loops.py, vrpaths.py,
+                    the DSP-ADPCM encoder source (dspadpcm/), build_tools.bat and bin/ (the prebuilt encoder,
+                    dspadpcm.exe, and the hash of its source)
 Logo/               the application icon and logo
 Docs/               these notes (01 to 07)
 Makefile            the 3DS build (devkitARM); build3ds.bat runs the whole build on Windows
+build.example.ini   the commented template of the optional build settings (copied to build.ini)
 VERSION             the version
 README.md, LICENSE (GPL-3.0), THIRD_PARTY_NOTICES.md
 ```
@@ -49,7 +52,7 @@ extracted/          the extractor output and the sounds recorded from the ROM
 sound/              optional: the user's own sounds, replacing the ROM ones by name
 BizHawk*/           optional: the user's BizHawk, to record the ROM sounds
 build/              build outputs and the romfs with the converted data
-build3ds.local.bat  optional: this machine's paths (devkitPro, Python, deploy folder and so on)
+build.ini           optional: this machine's settings (devkitPro, Python, deploy folder and so on)
 ```
 
 ## Components and state

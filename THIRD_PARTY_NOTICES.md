@@ -47,8 +47,9 @@ Linked into the `.3dsx`. Their copyright notices and the zlib license text are i
 
 <https://github.com/jackoalan/gc-dspadpcm-encode>, by Jack Andersen
 
-The DSP-ADPCM encoder algorithm in `tools/dspadpcm` follows the form published by this project. It is a build tool and
-does not go into the `.3dsx`.
+The DSP-ADPCM encoder algorithm in `tools/dspadpcm` follows the form published by this project. The prebuilt
+`tools/bin/dspadpcm.exe` is compiled from `tools/dspadpcm`: the algorithm is public domain, and the port's code around
+it is under the project's license (GPL-3.0-or-later). It is a build tool and does not go into the `.3dsx`.
 
 ## DSP1 — MIT (method only)
 

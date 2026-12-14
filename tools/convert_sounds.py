@@ -1,17 +1,18 @@
-"""Converte os sons para .vrs (DSP-ADPCM, o formato que o DSP do 3DS decodifica sozinho), com o tools/dspadpcm (C++,
-compilado pelo tools/build_tools.bat). Formato: Docs/03_Data.md.
+"""Converte os sons para .vrs (DSP-ADPCM, o formato que o DSP do 3DS decodifica sozinho), com o tools/dspadpcm (C++).
+O codificador vem pronto em tools/bin (compilado do mesmo fonte), para quem monta o jogo não precisar de compilador;
+só se o fonte mudar ele é recompilado pelo tools/build_tools.bat. Formato: Docs/03_Data.md.
 
 Duas fontes, pela ordem (Docs/06_Sound.md):
 1. extracted/Sound: os sons gravados da ROM do usuário pelo tools/rom_sounds.py (com o BizHawk), com os pontos de
    laço de extracted/Sound/loops.txt;
 2. a pasta sound/ do usuário (tools/vrpaths.py): cada arquivo
    dela substitui o da ROM com o mesmo nome (sem a extensão), por exemplo a trilha própria no lugar da música da ROM.
-Sem nenhuma das duas ou sem compilador para o codificador, avisa e não converte: o jogo sai sem som.
+Sem nenhuma das duas ou sem codificador, avisa e não converte: o jogo sai sem som.
 
 Taxa original (sem reamostrar); motores em mono, música em estéreo.
 - WAV (efeitos, vozes, loops do motor): lidos com o módulo wave (16 bits), com os canais do arquivo.
-- MP3 (música, motores): precisam de um decodificador externo, o ffmpeg: o da variável VR_FFMPEG ou, sem ela, o do
-  PATH. As de Pitchables/ (motores) saem em mono, as outras em estéreo. Sem ffmpeg, ficam de fora com um aviso.
+- MP3 (música, motores): precisam de um decodificador externo, o ffmpeg: o da chave ffmpeg do build.ini ou, sem
+  ela, o do PATH. As de Pitchables/ (motores) saem em mono, as outras em estéreo. Sem ffmpeg, ficam de fora com um aviso.
 
 Nomes: o caminho relativo à pasta de sons, com espaços trocados por "_" (o make não aceita espaços).
   sound/SFX/3 BRAKE.wav -> <romfs>/sound/SFX/3_BRAKE.vrs
@@ -20,8 +21,11 @@ O loop fica 0 (quem toca decide), menos nas músicas da ROM com ponto de laço (
 
 Uso: python -I convert_sounds.py <pasta de saída do romfs> [--force] [--verify]
   --verify decodifica cada .vrs de até 20 s de volta e mostra a relação sinal/ruído contra o PCM de entrada.
+     python -I convert_sounds.py --stamp-prebuilt
+  depois de mudar o dspadpcm.cpp e compilar (tools/build_tools.bat): atualiza o tools/bin/dspadpcm.exe e o hash.
 """
 import array
+import hashlib
 import os
 import shutil
 import struct
@@ -31,29 +35,60 @@ import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   #com python -I a pasta do script não entra no caminho
-from vrpaths import ARM, EXTRACTED, SOUND  # noqa: E402
+from vrpaths import ARM, EXTRACTED, SOUND, ffmpeg as find_ffmpeg, setting  # noqa: E402
 ROM_SOUND = os.path.join(EXTRACTED, "Sound")
 TOOLS = os.path.join(ARM, "build", "tools")
-ENCODER = os.path.join(TOOLS, "dspadpcm.exe")
+BUILT = os.path.join(TOOLS, "dspadpcm.exe")
+PREBUILT = os.path.join(HERE, "bin", "dspadpcm.exe")
+PREBUILT_HASH = os.path.join(HERE, "bin", "dspadpcm.sha256")   #o SHA-256 do fonte de onde o PREBUILT foi compilado
+SOURCE = os.path.join(HERE, "dspadpcm", "dspadpcm.cpp")
 TMP = os.path.join(ARM, "build", "tmp")
 MONO_MP3 = ("Pitchables",)   #MP3 decodificados em mono: os motores; a música fica estéreo
 VERIFY_SECONDS = 20           #o decodificador do --verify é Python puro: a música inteira levaria minutos
 
 
-def ensure_encoder():
-    """O codificador compilado (e recompilado se o fonte mudou). False se não houver compilador."""
-    src = os.path.join(HERE, "dspadpcm", "dspadpcm.cpp")
-    if not os.path.exists(ENCODER) or os.path.getmtime(ENCODER) < os.path.getmtime(src):
-        r = subprocess.run(["cmd", "/c", os.path.join(HERE, "build_tools.bat")], stdout=subprocess.DEVNULL)
-        if r.returncode != 0 and not os.path.exists(ENCODER):
-            return False
-    return True
+def source_hash():
+    """O SHA-256 do fonte do codificador, sem os CR (um clone com autocrlf não muda o hash)."""
+    with open(SOURCE, "rb") as f:
+        return hashlib.sha256(f.read().replace(b"\r", b"")).hexdigest()
+
+
+def prebuilt_matches():
+    if not os.path.exists(PREBUILT) or not os.path.exists(PREBUILT_HASH):
+        return False
+    with open(PREBUILT_HASH, encoding="ascii") as f:
+        return f.read().strip() == source_hash()
+
+
+def find_encoder():
+    """O codificador a usar, ou None. Ordem: o compilado aqui (build/tools), se for mais novo que o fonte; o pronto
+    de tools/bin, se veio do fonte atual; senão compila (tools/build_tools.bat, que precisa do Visual Studio)."""
+    if os.path.exists(BUILT) and os.path.getmtime(BUILT) >= os.path.getmtime(SOURCE):
+        return BUILT
+    if prebuilt_matches():
+        return PREBUILT
+    print("sounds: the encoder source changed; compiling (tools/build_tools.bat)")
+    env = dict(os.environ)
+    if setting("vcvars"):
+        env["VR_VCVARS"] = setting("vcvars")   #o build_tools.bat é batch: recebe a chave do build.ini pelo ambiente
+    r = subprocess.run(["cmd", "/c", os.path.join(HERE, "build_tools.bat")], env=env)
+    return BUILT if r.returncode == 0 and os.path.exists(BUILT) else None
+
+
+def stamp_prebuilt():
+    """--stamp-prebuilt: copia o build/tools/dspadpcm.exe para tools/bin e grava o hash do fonte (para o autor, depois
+    de mudar o dspadpcm.cpp e rodar o tools/build_tools.bat)."""
+    os.makedirs(os.path.dirname(PREBUILT), exist_ok=True)
+    shutil.copyfile(BUILT, PREBUILT)
+    with open(PREBUILT_HASH, "w", encoding="ascii", newline="\n") as f:
+        f.write(source_hash() + "\n")
+    print("tools/bin/dspadpcm.exe updated (%s)" % source_hash()[:12])
 
 
 def read_wav(path):
     w = wave.open(path)
     if w.getsampwidth() != 2:
-        raise ValueError(path + ": só WAV de 16 bits")
+        raise ValueError(path + ": 16-bit WAV only")
     rate, channels = w.getframerate(), w.getnchannels()
     return rate, split_channels(w.readframes(w.getnframes()), channels)
 
@@ -153,19 +188,24 @@ def jobs():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--stamp-prebuilt" in sys.argv:
+        stamp_prebuilt()
+        return
     out = os.path.abspath(sys.argv[1])
     force = "--force" in sys.argv
     verify = "--verify" in sys.argv
-    ffmpeg = os.environ.get("VR_FFMPEG") or shutil.which("ffmpeg")
+    ffmpeg = find_ffmpeg()
     if not os.path.isdir(SOUND) and not os.path.isdir(ROM_SOUND):
-        print("sons: sem os sons da ROM (tools/rom_sounds.py, precisa do BizHawk) e sem a pasta %s; o jogo sai sem "
-              "som" % SOUND)
+        print("sounds: no ROM sounds (tools/rom_sounds.py, needs BizHawk) and no %s folder; the game will have no "
+              "sound" % SOUND)
         return
-    if not ensure_encoder():
-        print("sons: sem compilador para o tools/dspadpcm (tools/build_tools.bat); o jogo sai sem som")
+    encoder = find_encoder()
+    if not encoder:
+        print("sounds: no encoder (tools/bin/dspadpcm.exe does not match the source and it could not be compiled); "
+              "the game will have no sound")
         return
     os.makedirs(TMP, exist_ok=True)
-    stamp = max(os.path.getmtime(os.path.abspath(__file__)), os.path.getmtime(ENCODER))
+    stamp = max(os.path.getmtime(os.path.abspath(__file__)), os.path.getmtime(encoder))
     loops_file = os.path.join(ROM_SOUND, "loops.txt")
     #ao lado do romfs, não dentro (são caminhos desta máquina)
     sources_file = os.path.join(os.path.dirname(out), os.path.basename(out) + "_sound_sources.txt")
@@ -203,7 +243,7 @@ def main():
                 f.write(samples.tobytes() if sys.byteorder == "little" else struct.pack("<%dh" % len(samples), *samples))
             pcm_files.append(p)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        subprocess.run([ENCODER, dst, str(rate), str(loop)] + pcm_files, check=True)
+        subprocess.run([encoder, dst, str(rate), str(loop)] + pcm_files, check=True)
         done += 1
         if verify:
             seconds = len(channels[0]) / rate
@@ -211,8 +251,8 @@ def main():
                 _, decoded = decode(dst)
                 quality = "SNR %5.1f dB" % min(snr(a, b) for a, b in zip(channels, decoded))
             else:
-                quality = "(longo: SNR não medido)"
-            print("  %-48s %5d Hz %d canal(is) %7.2f s  %s" % (rel, rate, len(channels), seconds, quality))
+                quality = "(long: SNR not measured)"
+            print("  %-48s %5d Hz %d channel(s) %7.2f s  %s" % (rel, rate, len(channels), seconds, quality))
     #Um som que saiu das duas fontes (por exemplo a vinheta do logo, sem a ROM japonesa) sai também do romfs: o jogo
     #abre alguns pelo caminho, sem o index.txt. Só os que este script gerou (o registro anterior), não os do motor.
     gone = 0
@@ -225,10 +265,10 @@ def main():
         f.write("\n".join(listed) + "\n")
     with open(sources_file, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(sources) + "\n")
-    print("sons: %d convertidos, %d no total (%d da ROM, %d da pasta %s)%s%s" % (
+    print("sounds: %d converted, %d in total (%d from the ROM, %d from the %s folder)%s%s" % (
         done, len(listed), from_rom, len(listed) - from_rom, SOUND,
-        ", %d MP3 de fora (sem ffmpeg)" % skipped if skipped else "",
-        ", %d removidos (sem fonte)" % gone if gone else ""))
+        ", %d MP3 skipped (no ffmpeg)" % skipped if skipped else "",
+        ", %d removed (no source)" % gone if gone else ""))
 
 
 if __name__ == "__main__":

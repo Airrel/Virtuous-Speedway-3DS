@@ -42,37 +42,43 @@ On the console:
 - the DSP firmware: if `sdmc:/3ds/dspfirm.cdc` does not exist, the game extracts it from the console itself on the
   first run and says so on the bottom screen.
 
-On the PC, to build (Windows):
-- **devkitPro**, with the "3DS Development" option of the installer (<https://github.com/devkitPro/installer/releases>);
-- **Python 3** (<https://www.python.org>), standard library only;
-- your copy of **Virtua Racing Deluxe (USA)** as a `.32x` (MD5 `72b1ad0f949f68da7d0a6339ecd51a3f`). The Japanese one
-  (MD5 `08cae0a96d9ee07001c6e1c247d407c6`) is optional: with it, the SEGA logo and the Bay Bridge sky come from the
-  Japanese version, the logo gets its jingle (recorded with BizHawk, see [Sound](#sound)), and the Acropolis cows and the
-  Highland tractor, signs and strips are added. Without it, the logo (silent) and the sky come from the USA version and
-  those details are left out.
+On the PC: Windows, devkitPro, Python 3 and your own copy of the game (see [How to build](#how-to-build)).
 
-For sound (optional; without it the game runs silent, see [Sound](#sound)):
-- **Visual Studio** with "Desktop development with C++" (the audio encoder is compiled on the fly);
-- **BizHawk** (<https://github.com/TASEmulators/BizHawk/releases>, the `win-x64` build), to record the ROM's sounds:
-  unzip it into a `BizHawk...` folder inside this one (it stays out of git) or point `VR_BIZHAWK` to its folder;
-- **ffmpeg**, only if your own sounds are MP3.
+The ROMs (`.32x`, any file name; the build recognizes them by their MD5):
+- **Virtua Racing Deluxe (USA)**, MD5 `72b1ad0f949f68da7d0a6339ecd51a3f`: required.
+- **Virtua Racing Deluxe (Japan)**, MD5 `08cae0a96d9ee07001c6e1c247d407c6`: optional. It adds the SEGA logo with its
+  jingle, the Japanese Bay Bridge sky, the Acropolis cows and the Highland tractor, signs and strips. Without it, the
+  logo (silent) and the sky come from the USA version and those details are left out.
 
 ## How to build
 
-1. Put your ROM (and, if you have it, the Japanese one) in the `rom/` folder. The file name does not matter: the build
-   recognizes it by its MD5.
-2. Run:
-   ```
-   build3ds.bat
-   ```
-   The first time, the script extracts the ROM data to `extracted/` (a few seconds) and, with BizHawk, records the
-   ROM's sounds (about 2 minutes; a BizHawk window may flash). Then it converts everything to `build/romfs` and
-   produces `build/VirtuousSpeedway3D.3dsx` (about 1 minute). Later builds reuse what is already done.
-3. Copy the `.3dsx` to `sdmc:/3ds/` and open it from the Homebrew Launcher.
+Quick start (Windows):
 
-If devkitPro is not in `C:\devkitPro`, create a `build3ds.local.bat` (it stays out of git) with
-`set "DEVKITPRO_WIN=<devkitPro folder>"`. It can also hold `VR_DEPLOY` (a folder to copy the `.3dsx` to after each
-build), `VR_PYTHON`, `VR_FFMPEG`, `VR_BIZHAWK` and the folders `VR_ROM_DIR`, `VR_EXTRACTED` and `VR_SOUND`.
+1. Install **devkitPro** (<https://github.com/devkitPro/installer/releases>) and tick **3DS Development**. Keep the
+   default folder, `C:\devkitPro`.
+2. Install **Python 3** from <https://www.python.org> (keep the "py launcher" option).
+3. Optional, for sound: download **BizHawk** (<https://github.com/TASEmulators/BizHawk/releases>, the `win-x64`
+   `.zip`). **Before extracting**, right-click the `.zip`, choose **Properties**, tick **Unblock** and click OK. Then
+   extract it into a folder whose name starts with `BizHawk` inside this project folder (for example
+   `BizHawk-win-x64`). Without BizHawk the game runs silent.
+4. Put your ROM (and, if you have it, the Japanese one) in the `rom\` folder. If the folder is not there, create it or
+   run `build3ds.bat` once and it is created.
+5. Double-click `build3ds.bat` (in PowerShell, type `.\build3ds.bat`). The first time, it extracts the ROM data (a
+   few seconds), records the sounds with BizHawk (about 2 minutes; a BizHawk window may flash) and builds the game
+   (about 1 minute); later builds reuse what is already done. It ends with `Done: build\VirtuousSpeedway3D.3dsx`; if
+   something is missing, it says what and stops. When opened with a double-click, the window waits for Enter before
+   closing.
+6. Copy `build\VirtuousSpeedway3D.3dsx` to `sdmc:/3ds/` on the SD card and open it from the Homebrew Launcher.
+
+Warnings you can ignore (they do not affect the game):
+- `Warning: end of file in comment`, from the shader step;
+- `missing .note.GNU-stack section implies executable stack`, from the devkitARM linker.
+
+Optional settings go in a `build.ini` file in the project folder (it stays out of git): copy `build.example.ini` to
+`build.ini` and remove the `;` in front of the lines you want to change. For example, `devkitpro` if devkitPro is
+somewhere else, `deploy` to copy the `.3dsx` to your SD card after each build, or `pause` to choose whether the window
+waits for Enter at the end. All the settings are described in `build.example.ini` and in
+[`Docs/02_Build.md`](Docs/02_Build.md).
 
 The `rom/`, `extracted/` and `build/` folders and the generated `.3dsx` contain game content: **they are for you
 only**, do not distribute them.
@@ -87,9 +93,12 @@ the ROM. The port plays ready-made files, which come from two sources:
    replay music keep the original loop point. It takes about 2 minutes, only the first time.
 2. **Your own, in the `sound/` folder.** Each file replaces the ROM one with the same name; for example, your own
    soundtrack in place of the ROM music. The names are those in `extracted/Sound` (or in the list in
-   [`Docs/06_Sound.md`](Docs/06_Sound.md#sound-names-and-the-users-sound-folder)), as 16-bit WAV or MP3 (with ffmpeg).
+   [`Docs/06_Sound.md`](Docs/06_Sound.md#sound-names-and-the-users-sound-folder)), as 16-bit WAV or MP3. MP3 files
+   need **ffmpeg** (in the `PATH`, or the `ffmpeg` setting in `build.ini`); without it they are skipped with a
+   warning.
 
-With neither of them, or without Visual Studio, the game runs without sound.
+With neither of them, the game runs without sound. The audio encoder comes ready in `tools/bin`: nothing else to
+install.
 
 ## Controls
 

@@ -54,7 +54,7 @@ def main():
         if not os.path.exists(dst) or open(dst, encoding="ascii").read() != text:
             with open(dst, "w", encoding="ascii", newline="\n") as f:
                 f.write(text)
-    print("carros: %d descricoes" % len(CARS))
+    print("cars: %d descriptions" % len(CARS))
 
 
 if __name__ == "__main__":

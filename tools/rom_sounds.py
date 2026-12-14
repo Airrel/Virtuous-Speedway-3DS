@@ -176,7 +176,7 @@ def record(rom, emuhawk_dir, lines, total, wav):
     subprocess.run(cmd, cwd=emuhawk_dir, env=env, check=True)
     w = wave.open(wav)
     if w.getframerate() != RATE or w.getnchannels() != 2 or w.getnframes() < total * FR:
-        raise SystemExit("sons da ROM: a gravação do BizHawk saiu incompleta (%d de %d quadros)" % (
+        raise SystemExit("ROM sounds: the BizHawk recording is incomplete (%d of %d frames)" % (
             w.getnframes() // FR, total))
 
 
@@ -279,10 +279,10 @@ def cut_effect(w, command, name, f0, f1):
     x = array.array("f", (v - base for v in mono))
     span = active(x)
     if span is None:
-        raise SystemExit("sons da ROM: $%02X (%s) saiu mudo" % (command, name))
+        raise SystemExit("ROM sounds: $%02X (%s) came out silent" % (command, name))
     first, last = max(0, span[0] - 16), min(len(x), span[1] + 441)
     if span[1] >= len(mono) - 20 * FR:
-        print("  aviso: $%02X (%s) não terminou em %d quadros" % (command, name, f1 - f0))
+        print("  warning: $%02X (%s) did not end within %d frames" % (command, name, f1 - f0))
     tail = 441
     if command in CUTS:
         last = first + int(CUTS[command][0] * RATE)
@@ -304,7 +304,7 @@ def cut_music(w, command, name, loop, f0, f1):
     mono = array.array("f", ((a + b) * 0.5 for a, b in zip(*ch)))
     span = active(mono)
     if span is None:
-        raise SystemExit("sons da ROM: $%02X (%s) saiu mudo" % (command, name))
+        raise SystemExit("ROM sounds: $%02X (%s) came out silent" % (command, name))
     first = max(0, span[0] - 16)
     loop_point = 0
     if loop:
@@ -323,7 +323,7 @@ def cut_music(w, command, name, loop, f0, f1):
     else:
         last = min(len(mono), span[1] + 441)
         if span[1] >= len(mono) - FR * 20:
-            print("  aviso: $%02X (%s) não terminou em %d quadros" % (command, name, f1 - f0))
+            print("  warning: $%02X (%s) did not end within %d frames" % (command, name, f1 - f0))
         ch = [c[first:last] for c in ch]
         for c in ch:
             fade(c, 0, 16, True)
@@ -346,7 +346,7 @@ def cut_logo(wav):
     x = array.array("f", (v - base for v in mono))
     span = active(x)
     if span is None:
-        raise SystemExit("sons da ROM: a vinheta do logo (ROM japonesa) saiu muda")
+        raise SystemExit("ROM sounds: the logo jingle (Japanese ROM) came out silent")
     x = x[max(0, span[0] - 16):min(len(x), span[1] + 441)]
     fade(x, 0, 16, True)
     fade(x, len(x) - 441, 441, False)
@@ -381,10 +381,10 @@ def main():
     rom = find_rom(ROM_USA_MD5)
     emuhawk_dir = bizhawk()
     if not rom:
-        print("sons da ROM: sem a ROM USA em rom/; sem os sons da ROM")
+        print("ROM sounds: no USA ROM in rom/; no ROM sounds")
         return
     if not emuhawk_dir:
-        print("sons da ROM: sem o BizHawk (uma pasta BizHawk* no ARMPort, ou VR_BIZHAWK); sem os sons da ROM")
+        print("ROM sounds: no BizHawk (a BizHawk* folder in ARMPort, or VR_BIZHAWK); no ROM sounds")
         return
     lines, parts, total = schedule()
     jp = find_rom(ROM_JP_MD5)
@@ -396,7 +396,7 @@ def main():
     digest.update((ROM_JP_MD5 if jp else "sem a ROM japonesa").encode())
     stamp = os.path.join(OUT, "stamp.txt")
     if not force and os.path.exists(stamp) and open(stamp).read().strip() == digest.hexdigest():
-        print("sons da ROM: já gravados")
+        print("ROM sounds: already recorded")
         return
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
@@ -405,9 +405,9 @@ def main():
     if "--reuse" in sys.argv and os.path.exists(wav):
         keep = True
     else:
-        print("sons da ROM: gravando %d quadros (%.0f min de jogo) no BizHawk..." % (total, total / 3600), flush=True)
+        print("ROM sounds: recording %d frames (%.0f min of game) in BizHawk..." % (total, total / 3600), flush=True)
         record(rom, emuhawk_dir, lines, total, wav)
-        print("sons da ROM: gravado em %.0f s; cortando..." % (time.time() - t), flush=True)
+        print("ROM sounds: recorded in %.0f s; cutting..." % (time.time() - t), flush=True)
     w = wave.open(wav)
     loops = []
     music = effects = 0
@@ -440,9 +440,9 @@ def main():
         os.remove(wav)
     with open(stamp, "w") as fh:
         fh.write(digest.hexdigest() + "\n")
-    print("sons da ROM: %d músicas (%.0f s, %d com laço), %d efeitos e vozes, %d motores, %s, em %.0f s" % (
+    print("ROM sounds: %d music tracks (%.0f s, %d looped), %d effects and voices, %d engines, %s, in %.0f s" % (
         len(MUSIC), music / RATE, len(loops), len(EFFECTS), len(ENGINES),
-        "a vinheta do logo (%.1f s, ROM japonesa)" % logo_seconds if jp else "sem a vinheta do logo (sem a ROM japonesa)",
+        "the logo jingle (%.1f s, Japanese ROM)" % logo_seconds if jp else "no logo jingle (no Japanese ROM)",
         time.time() - t))
 
 

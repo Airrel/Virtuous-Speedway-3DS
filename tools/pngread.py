@@ -8,7 +8,7 @@ import zlib
 def read_png(path):
     data = open(path, "rb").read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(path + ": não é PNG")
+        raise ValueError(path + ": not a PNG")
     pos = 8
     idat = []
     width = height = None
@@ -19,7 +19,7 @@ def read_png(path):
         if kind == b"IHDR":
             width, height, depth, colour, _, _, interlace = struct.unpack(">IIBBBBB", body)
             if depth != 8 or colour not in (2, 6) or interlace:
-                raise ValueError(path + ": formato de PNG não suportado")
+                raise ValueError(path + ": unsupported PNG format")
             channels = 4 if colour == 6 else 3
         elif kind == b"IDAT":
             idat.append(body)

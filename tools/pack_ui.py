@@ -44,7 +44,7 @@ def flatten(path, value, lines):
     elif value is None:
         pass
     else:
-        raise ValueError("tipo inesperado em %s" % path)
+        raise ValueError("unexpected type at %s" % path)
 
 
 def main():

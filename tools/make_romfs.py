@@ -55,7 +55,7 @@ def main():
     for tool in ("rom_sounds.py", "convert_models.py", "convert_textures.py", "convert_sounds.py", "engine_loops.py",
                  "pack_cars.py", "pack_ui.py", "pack_pit_crew.py"):
         subprocess.run([sys.executable, "-I", os.path.join(HERE, tool), out], check=True)
-    print("romfs em " + out)
+    print("romfs in " + out)
 
 
 if __name__ == "__main__":
