@@ -64,7 +64,8 @@ Quick start (Windows):
 4. Put your ROM (and, if you have it, the Japanese one) in the `rom\` folder. If the folder is not there, create it or
    run `build3ds.bat` once and it is created.
 5. Double-click `build3ds.bat` (in PowerShell, type `.\build3ds.bat`). The first time, it extracts the ROM data (a
-   few seconds), records the sounds with BizHawk (about 2 minutes; a BizHawk window may flash) and builds the game
+   few seconds), records the sounds with BizHawk (about 2 minutes, in silence: BizHawk plays nothing on your speakers; a BizHawk
+   window may flash) and builds the game
    (about 1 minute); later builds reuse what is already done. It ends with `Done: build\VirtuousSpeedway3D.3dsx`; if
    something is missing, it says what and stops. When opened with a double-click, the window waits for Enter before
    closing.

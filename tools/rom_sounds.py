@@ -32,6 +32,7 @@ Uso: python -I rom_sounds.py [<pasta do romfs, ignorada>] [--force] [--keep] [--
 """
 import array
 import hashlib
+import json
 import math
 import os
 import subprocess
@@ -164,6 +165,46 @@ def schedule():
     return lines, parts, f + 10
 
 
+def bizhawk_version(exe):
+    """A versão do EmuHawk.exe ("2.11.1"), do ProductVersion do recurso de versão do Windows (sem o "+<commit>")."""
+    import ctypes
+    from ctypes import wintypes
+    ver = ctypes.windll.version
+    size = ver.GetFileVersionInfoSizeW(exe, None)
+    if not size:
+        return None
+    data = ctypes.create_string_buffer(size)
+    if not ver.GetFileVersionInfoW(exe, 0, size, data):
+        return None
+    ptr, length = ctypes.c_void_p(), wintypes.UINT()
+    if not ver.VerQueryValueW(data, "\\VarFileInfo\\Translation", ctypes.byref(ptr), ctypes.byref(length)) \
+            or length.value < 4:
+        return None
+    lang, codepage = ctypes.cast(ptr, ctypes.POINTER(wintypes.WORD * 2)).contents
+    key = "\\StringFileInfo\\%04x%04x\\ProductVersion" % (lang, codepage)
+    if not ver.VerQueryValueW(data, key, ctypes.byref(ptr), ctypes.byref(length)):
+        return None
+    return ctypes.wstring_at(ptr.value, length.value).rstrip("\0").split("+")[0].strip() or None
+
+
+def silent_config(exe):
+    """A configuração do EmuHawk só para a gravação, em build/tmp (a do usuário, na pasta do BizHawk, não muda): som
+    desligado e volume 0. A gravação vem do dump (--dump-type=wave), não das caixas de som, e sai idêntica byte a byte
+    assim; nada toca no PC. SoundOutputMethod 3 (a saída nula, Dummy) também vai, mas o EmuHawk 2.11 a troca de volta
+    pelo XAudio2 ao abrir: quem evita o som é o SoundEnabled. LastWrittenFrom leva a versão do EmuHawk: sem ela, ele
+    abre a janela "Mismatched version in config file" e espera um clique."""
+    config = {"SoundOutputMethod": 3, "SoundEnabled": False, "SoundEnabledNormal": False, "SoundEnabledRWFF": False,
+              "SoundVolume": 0, "SoundVolumeRWFF": 0}
+    version = bizhawk_version(exe)
+    if version:
+        config["LastWrittenFrom"] = version
+        config["LastWrittenFromDetailed"] = "Version " + version
+    path = os.path.join(TMP, "bizhawk_config.ini")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(config, fh)
+    return path
+
+
 def record(rom, emuhawk_dir, lines, total, wav):
     script = os.path.join(TMP, "rom_sounds_schedule.txt")
     with open(script, "w", encoding="ascii", newline="\n") as fh:
@@ -171,9 +212,16 @@ def record(rom, emuhawk_dir, lines, total, wav):
     env = dict(os.environ, VR_SOUND_SCHEDULE=script, VR_SOUND_LOG=os.path.join(TMP, "rom_sounds_log.txt"))
     if os.path.exists(wav):
         os.remove(wav)
-    cmd = [os.path.join(emuhawk_dir, "EmuHawk.exe"), "--lua=" + os.path.join(HERE, "record_sounds.lua"),
+    exe = os.path.join(emuhawk_dir, "EmuHawk.exe")
+    cmd = [exe, "--config=" + silent_config(exe),
+           "--lua=" + os.path.join(HERE, "record_sounds.lua"),
            "--dump-type=wave", "--dump-name=" + wav, "--dump-length=%d" % total, "--dump-close", rom]
-    subprocess.run(cmd, cwd=emuhawk_dir, env=env, check=True)
+    #A gravação leva uns 2 minutos; 15 sem terminar é o BizHawk parado numa janela de aviso ou erro.
+    try:
+        subprocess.run(cmd, cwd=emuhawk_dir, env=env, check=True, timeout=15 * 60)
+    except subprocess.TimeoutExpired:
+        raise SystemExit("ROM sounds: BizHawk did not finish in 15 minutes and was closed (look for an error window "
+                         "next time). Run build3ds.bat again; if it happens again, report it with the BizHawk version.")
     w = wave.open(wav)
     if w.getframerate() != RATE or w.getnchannels() != 2 or w.getnframes() < total * FR:
         raise SystemExit("ROM sounds: the BizHawk recording is incomplete (%d of %d frames)" % (

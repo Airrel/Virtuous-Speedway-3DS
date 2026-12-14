@@ -97,6 +97,11 @@ BizHawk.
 
 - BizHawk is found through the `bizhawk` setting of `build.ini` or a `BizHawk*` folder in the project (see
   `tools/vrpaths.py`); without it, the script warns and the build goes on without ROM sounds.
+- EmuHawk runs in silence, with its own settings (`--config=build/tmp/bizhawk_config.ini`): sound off and volume 0
+  (`SoundEnabled`, `SoundVolume`), since the recording comes from the dump, not the speakers; the recording is the
+  same byte for byte. `LastWrittenFrom` carries the EmuHawk.exe version, so it
+  does not ask about a mismatched config version. The user's own BizHawk `config.ini` is not touched. If EmuHawk does
+  not finish in 15 minutes, it is closed and the build stops with a message.
 - EmuHawk opens the USA ROM (found by MD5) with the audio dump on (`--dump-type=wave`, 44.1 kHz, 735 samples per
   frame). The Lua script only plays back a schedule (`build/tmp/rom_sounds_schedule.txt`): buttons and writes to the
   68000 RAM per frame.
