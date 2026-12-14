@@ -63,7 +63,7 @@ namespace vrflow
         bool isNew = false;
         //Quadros lógicos de 60 Hz por desenho: 1 no New 3DS (60 FPS), 3 no Old (20 FPS).
         int logicPerDraw = 1, fps = 60;
-        bool showStats = false;         //SELECT: a tela de baixo com o console em vez do 2D
+        bool showStats = false;         //o console na tela de baixo em vez do 2D (SELECT; na corrida, L+R+B na pausa)
 
         //A rotação das demos: a pista da próxima (FEB6), o carro (FEB5) e o relógio do cenário (C8E2) entre elas.
         int demoTrack = 0, demoCar = 0;
@@ -127,8 +127,10 @@ namespace vrflow
         SceneId afterLoading = SceneId::Race;
         std::unique_ptr<RaceAssets> raceAssets;
 
-        //SELECT em qualquer cena: troca a tela de baixo pelo console. Devolve true se trocou.
+        //SELECT nas cenas fora da corrida: troca a tela de baixo pelo console. Devolve true se trocou.
         bool ToggleStats(u32 down);
+        //A troca em si; a corrida a chama pelo L+R+B da pausa, porque lá o SELECT abre a VIDEO SETTINGS.
+        void FlipStats();
         //As linhas comuns do console: aparelho, versão, a cena e o som.
         void PrintHeader(const char* scene) const;
         void PrintStats(const Stats& s) const;

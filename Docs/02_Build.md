@@ -86,9 +86,9 @@ identical. With the Japanese ROM in `rom/` as well, those come from it.
 
 ## In-game debugging aids
 
-- **SELECT**, in any scene, switches the bottom screen to the statistics console: model (Old/New 3DS), FPS, version
-  (`VERSION` and the build date), scene, 3D and 2D draw calls, triangles, culled groups, sound status and the
-  simulation time per tick.
+- **SELECT** (in the race, **L+R+B while paused**) switches the bottom screen to the statistics console: model (Old/New
+  3DS), FPS, version (`VERSION` and the build date), scene, 3D and 2D draw calls, triangles, culled groups, sound status
+  and the simulation time per tick.
 - The FPS counter sits in the bottom-right corner of the bottom screen.
 - **Key script**: with the file `sdmc:/vrport/keys.txt` on the SD card, the game adds its keys to the real ones
   (`source/debug/InputScript`). One entry per line: `<frame> <key> [frames held, 6 if omitted]`, where frame counts the

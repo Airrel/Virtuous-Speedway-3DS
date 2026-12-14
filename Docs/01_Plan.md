@@ -93,7 +93,7 @@ groups.
 Details in `05_UI.md`. A sprite batch draws the UI layouts 1:1: the race HUD on both screens, the bottom-screen map
 with the opponents, the demo overlays and ranking, the menus (MODE / CAR / COURSE SELECT, OPTIONS), NAME ENTRY,
 RESULT, Loading (in the corner), the FPS counter and the version label. SELECT switches the bottom screen to the
-statistics console.
+statistics console (in the race, L+R+B while paused).
 
 ### Sound
 

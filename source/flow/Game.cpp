@@ -73,9 +73,14 @@ namespace vrflow
     {
         if (!(down & KEY_SELECT))
             return false;
+        FlipStats();
+        return true;
+    }
+
+    void Game::FlipStats()
+    {
         showStats = !showStats;
         consoleClear();
-        return true;
     }
 
     vrsim::RecordBook& Game::Records()

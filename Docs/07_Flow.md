@@ -11,12 +11,12 @@ and the Records scene come in directly.
 ## Scenes (`source/flow`)
 
 - `Game.h/.cpp`: the game manager and what the scenes share. `Game` holds the renderer, the sprites, the demo and race
-  2D, the sound and the tables; the timing (`logicPerDraw`, `fps`); SELECT (the statistics console, in every scene);
-  the `DemoRotation` (`demoTrack`, `demoCar`, `sceneryTimer`); the `RaceSelection` (`raceTrack`, `raceCar`,
-  `manualGearbox`); the last choices of each mode (`savedCar`, `savedManual`, `savedTrack`), which CAR / COURSE SELECT
-  return to; what Loading loads (`afterLoading`, `raceAssets`); the save; the records; and the replay tape. Each scene
-  is a `Run*(Game&)` function that runs until it exits and returns the next one (`SceneId`); `main.cpp` only
-  initializes and calls the current one.
+  2D, the sound and the tables; the timing (`logicPerDraw`, `fps`); the statistics console (SELECT; in the race, L+R+B
+  while paused); the `DemoRotation` (`demoTrack`, `demoCar`, `sceneryTimer`); the `RaceSelection` (`raceTrack`,
+  `raceCar`, `manualGearbox`); the last choices of each mode (`savedCar`, `savedManual`, `savedTrack`), which CAR /
+  COURSE SELECT return to; what Loading loads (`afterLoading`, `raceAssets`); the save; the records; and the replay
+  tape. Each scene is a `Run*(Game&)` function that runs until it exits and returns the next one (`SceneId`); `main.cpp`
+  only initializes and calls the current one.
 - `LogoScene.cpp`: 50 black frames, the `SFX/SEGALOGO` jingle at frame 25 (DSP channel 7), then one tick every 3
   frames: Clear, Delay, Wipe (the logo images of `ui/SegaLogo`, 27 with the Japanese ROM, 16 with the USA one; START,
   A or Y skip to the last one), Hold (40 ticks), Fade (9 steps, colour × 8/8 .. 0/8). Then the current demo.
@@ -144,8 +144,9 @@ from CAR SELECT) spins $80 every 2 frames.
   to the Records scene without NAME ENTRY.
 - **Pause** (`PauseMenu`): START opens it and pauses all sound. The bottom screen gets a black shadow (alpha 0.75) with
   CONTINUE and QUIT centred (lines 100 and 124). Up/down switch, A or Y choose, B or START continue. QUIT: a race goes
-  back to the menu, a replay to RESULT. L+R+B while paused opens VIDEO SETTINGS, applied at once while the race is
-  visible (view and HUD 3D, sky, LoD). The frame that opens the pause reads no other input.
+  back to the menu, a replay to RESULT. SELECT while paused opens VIDEO SETTINGS, applied at once while the race is
+  visible (view and HUD 3D, sky, LoD); L+R+B while paused switches the bottom screen to the statistics console and
+  back. The frame that opens the pause reads no other input.
 
 ## Save (`source/flow/SaveSystem`, `source/flow/Settings.h`; `source/assets/Json`, a minimal JSON)
 

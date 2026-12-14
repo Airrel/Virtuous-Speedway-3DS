@@ -101,8 +101,8 @@ With neither of them, or without Visual Studio, the game runs without sound.
 | R / L | shift up / down (manual; remappable) | |
 | X | change camera (remappable) | |
 | START | pause menu | start (in the logo and demo; A or Y too) |
-| L + R + B, while paused | video settings | back to the logo |
-| SELECT | statistics console on the bottom screen | the same |
+| SELECT | video settings, while paused | statistics console on the bottom screen |
+| L + R + B | statistics console, while paused | back to the logo |
 
 ## Known issues
 

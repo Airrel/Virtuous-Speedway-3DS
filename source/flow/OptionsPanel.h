@@ -2,7 +2,7 @@
 //da ROM montadas pelo extrator (options_volume e options_extra), e serve às duas telas que o mostram:
 //  - a cena Menu: a lista das OPTIONS (8 itens a cada 20 linhas: LEVEL, B.G.M., S.E., VOICE, CONTROL SETTINGS, AUDIO
 //    SETTINGS, VIDEO SETTINGS e EXIT) e as três páginas;
-//  - a corrida: a página Pause (CONTINUE e QUIT) e a VIDEO SETTINGS (o L+R+B da pausa), na tela de baixo.
+//  - a corrida: a página Pause (CONTINUE e QUIT) e a VIDEO SETTINGS (o SELECT da pausa), na tela de baixo.
 //Nas páginas: cima/baixo andam com volta; A ou Y (o C) escolhem; B ou START voltam (o EXIT também).
 #pragma once
 #include "Game.h"
