@@ -76,6 +76,8 @@ build/$(TARGET).elf: $(OFILES) $(SHBIN_O) VERSION
 build/$(TARGET).smdh: Makefile $(APP_ICON)
 	@smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 
+#O .cia (cia = yes no build.ini) não é feito aqui: o tools/build.py o monta com o makerom, que é um programa do Windows.
+
 #O .3dsx refaz quando qualquer arquivo do romfs muda (os conversores só regravam o que mudou).
 ROMFS_FILES := $(shell find $(ROMFS) -type f 2>/dev/null)
 
@@ -85,6 +87,7 @@ build/$(TARGET).3dsx: build/$(TARGET).elf build/$(TARGET).smdh $(ROMFS_FILES)
 	@echo built ... $(notdir $@)
 
 clean:
-	@rm -rf $(BUILD) build/$(TARGET).elf build/$(TARGET).smdh build/$(TARGET).3dsx
+	@rm -rf $(BUILD) build/$(TARGET).elf build/$(TARGET).smdh build/$(TARGET).3dsx build/$(TARGET).cia \
+	       build/banner.wav build/banner.bnr
 
 -include $(DEPENDS)

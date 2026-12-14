@@ -13,7 +13,9 @@ Optional:
 - **BizHawk** (`win-x64`), to record the ROM's sounds (`tools/rom_sounds.py`, `06_Sound.md`). Unblock the `.zip`
   (Properties, Unblock) before extracting it into a `BizHawk*` folder inside the package folder;
 - **ffmpeg**, only to decode MP3 files in your `sound/` folder;
-- a **`sound/` folder** with your own WAV/MP3 sounds, which replace the ROM ones by name.
+- a **`sound/` folder** with your own WAV/MP3 sounds, which replace the ROM ones by name;
+- **makerom** and **bannertool**, only for the optional `.cia` (`cia = yes`). They come prebuilt in `tools/bin` (see
+  "The CIA", below).
 
 Without BizHawk and without `sound/`, the build warns and the game runs silent. The DSP-ADPCM encoder comes prebuilt
 in `tools/bin` (see "The sound encoder", below): building the game needs no C++ compiler for the PC.
@@ -25,7 +27,7 @@ Double-click `build3ds.bat`, or run it from a command prompt in the package fold
 else `python` from the PATH. The last two are tested by running them, so the Windows `python` alias that only opens
 the Microsoft Store is skipped. It then runs `tools/build.py`, which does the rest:
 1. reads `build.ini`, if it exists, and warns about settings no tool reads (a typo, probably); checks for devkitPro
-   (`<devkitpro>\msys2\usr\bin\bash.exe`);
+   (`<devkitpro>\msys2\usr\bin\bash.exe`) and, with `cia = yes`, for makerom and bannertool;
 2. creates `rom/` if it does not exist (only when the `rom` setting is not used);
 3. if `extracted/` has no data yet, checks that the USA ROM is in the ROM folder (if not, it says where to put it and
    stops) and runs `tools/extractor.py`, which finds the ROMs by MD5 and extracts everything the port uses, all 5
@@ -36,14 +38,15 @@ the Microsoft Store is skipped. It then runs `tools/build.py`, which does the re
    `sound/` folder, whose files replace the ROM ones by name, and encodes them with the prebuilt encoder;
 5. runs make in devkitPro's msys2 bash, which compiles `source/` and produces `build/VirtuousSpeedway3D.3dsx` with the
    romfs inside, and prints `Done: build\VirtuousSpeedway3D.3dsx ...`;
-6. if the `deploy` setting is used, copies the `.3dsx` to that folder.
+6. with `cia = yes`, also builds `build\VirtuousSpeedway3D.cia` (see "The CIA", below);
+7. if the `deploy` setting is used, copies the `.3dsx` (and the `.cia`, if it was built) to that folder.
 
 If a step fails, the build stops with a message saying what is missing. The tools' messages are in English. With
 `pause = auto` (the default), the window waits for Enter at the end only when `build3ds.bat` was opened with a
 double-click, so the message stays visible; `pause = yes` always waits, `pause = no` never does.
 
-`build3ds.bat clean` runs `make clean`, which deletes the objects and the `.3dsx` (it does not touch `extracted/` or
-`build/romfs`).
+`build3ds.bat clean` runs `make clean`, which deletes the objects, the `.3dsx`, the `.cia` and `build/banner.*` (it
+does not touch `extracted/` or `build/romfs`).
 
 Warnings you can ignore in the build log:
 - `Warning: end of file in comment`: from `bin2s`/`picasso` on the shader headers;
@@ -73,8 +76,29 @@ the package can live in a folder whose path contains spaces. `tools/build.py` se
 Important compiler flags: `-fwrapv` (signed integer overflow wraps, as in the original's arithmetic; the simulation
 depends on it), `-O2`, `-std=gnu++17`, `-fno-rtti` and `-fno-exceptions`.
 
-The `.3dsx` contains data derived from your ROM in its romfs: it is for personal use only (see the README's
-[Legal](../README.md#legal) section).
+The `.3dsx` contains data derived from your ROM in its romfs, and so does the `.cia`: they are for personal use only,
+do not distribute them (see the README's [Legal](../README.md#legal) section).
+
+### The CIA (optional)
+
+With `cia = yes` in `build.ini`, `tools/build.py` also builds `build\VirtuousSpeedway3D.cia` after the `.3dsx`, from
+the same `.elf`, icon (`.smdh`) and romfs, and prints
+`Done: build\VirtuousSpeedway3D.cia (install it with FBI; it then shows up on the HOME Menu)`. Install it with FBI;
+the game then shows up on the HOME Menu.
+
+- **Tools**: `tools/bin/makerom.exe` (makerom v0.19.0, from [Project_CTR](https://github.com/3DSGuy/Project_CTR)) and
+  `tools/bin/bannertool.exe` (bannertool 1.2.0, the [diasurgical fork](https://github.com/diasurgical/bannertool) of
+  Steveice10's bannertool), prebuilt Windows executables, both MIT, with their license texts in `tools/bin/licenses`.
+  They are looked for in this order: the `makerom`/`bannertool` setting, then `tools/bin`, then the PATH. If one is
+  missing with `cia = yes`, the build stops at the start with a clear message and the download links. They are build
+  tools: nothing of them goes into the `.3dsx` or the `.cia` besides the container format.
+- **`VirtuousSpeedway3D.rsf`** (in the package folder): the title description for makerom. Title ID
+  `000400000FB3D500` (UniqueId `0xFB3D5`, in the homebrew range), product code `CTR-H-VS3D`, the usual broad homebrew
+  access (the game reads the DSP firmware from the HOME Menu, `source/audio/DspFirmware.cpp`), and mappings for the
+  DSP memory (needed by the ndsp sound driver; without it the CIA is silent) and VRAM. Old 3DS: 64 MB; New 3DS:
+  124 MB, 804 MHz and the L2 cache. The version comes from the `VERSION` file (makerom's `-major`/`-minor`/`-micro`).
+- **Banner**: `Logo/Banner.png` (256x128, made from `Logo/Icon.png`). The banner sound is half a second of silence
+  generated at build time (`build/banner.wav`), nothing from the ROM. There is no 3D (CGFX) banner.
 
 ### Settings (`build.ini`)
 
@@ -94,9 +118,12 @@ a warning at the start of the build. The tools read the settings through `tools/
 | `extracted` | the data extracted from your ROM (`tools/extractor.py`) | `extracted/` |
 | `bizhawk` | the BizHawk folder (with `EmuHawk.exe`), which records the ROM's sounds | a `BizHawk*` folder here |
 | `ffmpeg` | the `ffmpeg.exe` that decodes MP3 files (without it, MP3s are skipped) | `ffmpeg` from the PATH |
-| `deploy` | a folder to copy the `.3dsx` to after each build (for example, the SD card) | no copy |
+| `deploy` | a folder to copy the `.3dsx` (and the `.cia`) to after each build (for example, the SD card) | no copy |
 | `vcvars` | Visual Studio's `vcvars64.bat`, only to recompile the encoder | the Visual Studio found by `vswhere` |
+| `makerom` | the `makerom.exe` that builds the `.cia` (only with `cia = yes`) | `tools/bin`, then the PATH |
+| `bannertool` | the `bannertool.exe` that makes the `.cia` banner (only with `cia = yes`) | `tools/bin`, then the PATH |
 | `[build]` | | |
+| `cia` | also build `build\VirtuousSpeedway3D.cia`: `yes` or `no` | `no` |
 | `pause` | wait for Enter at the end: `yes`, `no` or `auto` (only when opened with a double-click) | `auto` |
 
 The ROM is looked for only in the `rom` folder, and nothing else is found by searching folders: the only search is
@@ -106,7 +133,8 @@ the `BizHawk*` folder inside the package folder, used when `bizhawk` is not set.
 
 Each setting can also come from an environment variable, which takes precedence over `build.ini`. This is meant for
 scripts and tests, not for normal use: `DEVKITPRO_WIN` (devkitpro), `VR_PYTHON`, `VR_ROM_DIR` (rom), `VR_SOUND`,
-`VR_EXTRACTED`, `VR_BIZHAWK`, `VR_FFMPEG`, `VR_DEPLOY`, `VR_VCVARS` and `VR_PAUSE`.
+`VR_EXTRACTED`, `VR_BIZHAWK`, `VR_FFMPEG`, `VR_DEPLOY`, `VR_VCVARS`, `VR_MAKEROM`, `VR_BANNERTOOL`, `VR_CIA` and
+`VR_PAUSE`.
 
 `make_romfs.py` checks whether `extracted/` is complete for this version (for example the sky without dithering,
 `SkySmooth.png`, and the OPTIONS sub-screens); if not, it runs the extractor again (about 10 seconds).

@@ -34,11 +34,14 @@ tools/              the build steps (build.py, called by build3ds.bat), ROM extr
                     packers (convert_*.py, pack_*.py, make_romfs.py), ROM sound recording (rom_sounds.py +
                     record_sounds.lua), engine_loops.py, vrpaths.py,
                     the DSP-ADPCM encoder source (dspadpcm/), build_tools.bat and bin/ (the prebuilt encoder,
-                    dspadpcm.exe, and the hash of its source)
-Logo/               the application icon and logo
+                    dspadpcm.exe, and the hash of its source; makerom.exe and bannertool.exe for the optional
+                    .cia, with their licenses in bin/licenses/)
+Logo/               the application icon, the .cia banner (Banner.png) and the logo
 Docs/               these notes (01 to 07)
 Makefile            the 3DS build (devkitARM); build3ds.bat runs the whole build on Windows
 build.example.ini   the commented template of the optional build settings (copied to build.ini)
+VirtuousSpeedway3D.rsf
+                    the title description for makerom (the optional .cia)
 VERSION             the version
 README.md, LICENSE (GPL-3.0), THIRD_PARTY_NOTICES.md
 ```

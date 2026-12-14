@@ -11,8 +11,11 @@ troca o que tiver uma linha para isso. Nada é adivinhado procurando pastas: o q
   bizhawk    a pasta BizHawk* dentro do projeto     o BizHawk, que grava os sons da ROM (tools/rom_sounds.py)
   ffmpeg     o ffmpeg do PATH                       decodifica os MP3 da pasta sound/
   vcvars     o Visual Studio achado pelo vswhere    só para recompilar o codificador (tools/build_tools.bat)
-  deploy     (nenhum)                               pasta para onde copiar o .3dsx depois do build
+  deploy     (nenhum)                               pasta para onde copiar o .3dsx (e o .cia) depois do build
   pause      auto                                   esperar uma tecla no fim: yes, no ou auto (só com dois cliques)
+  cia        no                                     gerar também o .cia (instalável no menu HOME): yes ou no
+  makerom    tools/bin/makerom.exe ou o do PATH     monta o .cia
+  bannertool tools/bin/bannertool.exe ou o do PATH  monta o banner do .cia
   emulator   (nenhum)                               o Azahar portátil dos testes do autor (tests/)
   private    (nenhum)                               a pasta privada do autor, com o material de referência dos testes
 
@@ -30,7 +33,8 @@ ARM = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CONFIG = os.path.join(ARM, "build.ini")
 ENV = {"devkitpro": "DEVKITPRO_WIN", "python": "VR_PYTHON", "rom": "VR_ROM_DIR", "extracted": "VR_EXTRACTED",
        "sound": "VR_SOUND", "bizhawk": "VR_BIZHAWK", "ffmpeg": "VR_FFMPEG", "vcvars": "VR_VCVARS",
-       "deploy": "VR_DEPLOY", "pause": "VR_PAUSE", "emulator": "VR_EMULATOR", "private": "VR_PRIVATE"}
+       "deploy": "VR_DEPLOY", "pause": "VR_PAUSE", "emulator": "VR_EMULATOR", "private": "VR_PRIVATE",
+       "cia": "VR_CIA", "makerom": "VR_MAKEROM", "bannertool": "VR_BANNERTOOL"}
 
 
 def _read_config():
@@ -86,6 +90,16 @@ def devkitpro():
 def ffmpeg():
     """O ffmpeg do build.ini, ou o do PATH, ou None."""
     return path_setting("ffmpeg") or shutil.which("ffmpeg")
+
+
+def tool(key):
+    """Um programa do build do .cia (chaves makerom e bannertool): o do build.ini, senão o de tools/bin, senão o do
+    PATH, ou None."""
+    p = path_setting(key)
+    if p:
+        return p if os.path.isfile(p) else None
+    bundled = os.path.join(ARM, "tools", "bin", key + ".exe")
+    return bundled if os.path.isfile(bundled) else shutil.which(key)
 
 
 def private(*parts):

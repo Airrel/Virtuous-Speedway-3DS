@@ -70,18 +70,22 @@ Quick start (Windows):
    closing.
 6. Copy `build\VirtuousSpeedway3D.3dsx` to `sdmc:/3ds/` on the SD card and open it from the Homebrew Launcher.
 
+Optional, a CIA: with `cia = yes` in `build.ini` (see below), the build also makes `build\VirtuousSpeedway3D.cia`,
+from the same game, icon and data. Install it with **FBI**; the game then shows up on the HOME Menu. The tools for it
+(makerom and bannertool) come ready in `tools/bin`.
+
 Warnings you can ignore (they do not affect the game):
 - `Warning: end of file in comment`, from the shader step;
 - `missing .note.GNU-stack section implies executable stack`, from the devkitARM linker.
 
 Optional settings go in a `build.ini` file in the project folder (it stays out of git): copy `build.example.ini` to
 `build.ini` and remove the `;` in front of the lines you want to change. For example, `devkitpro` if devkitPro is
-somewhere else, `deploy` to copy the `.3dsx` to your SD card after each build, or `pause` to choose whether the window
-waits for Enter at the end. All the settings are described in `build.example.ini` and in
-[`Docs/02_Build.md`](Docs/02_Build.md).
+somewhere else, `deploy` to copy the `.3dsx` (and the `.cia`) to your SD card after each build, `cia = yes` to also
+build the `.cia`, or `pause` to choose whether the window waits for Enter at the end. All the settings are described
+in `build.example.ini` and in [`Docs/02_Build.md`](Docs/02_Build.md).
 
-The `rom/`, `extracted/` and `build/` folders and the generated `.3dsx` contain game content: **they are for you
-only**, do not distribute them.
+The `rom/`, `extracted/` and `build/` folders and the generated `.3dsx` and `.cia` contain game content: **they are
+for you only**, do not distribute them.
 
 ## Sound
 
@@ -131,9 +135,9 @@ The port notes are in [`Docs/`](Docs): overview (`01_Plan.md`), build and debugg
 - Fan project, educational and non-commercial. The name VirtuousSpeedway3D belongs to the project, not to the game:
   the original game and its trademarks are not part of it.
 - **Do not distribute** anything taken from the game: the ROM, the data converted from it (`extracted/`,
-  `build/romfs`, including the sounds recorded from the ROM), the `.3dsx` you build (it embeds that data), or
-  screenshots, videos and sound captures of the game. That content belongs to SEGA, and this code's license does not
-  apply to it. The same goes for your DSP firmware (`dspfirm.cdc`). The `.gitignore` blocks these files.
+  `build/romfs`, including the sounds recorded from the ROM), the `.3dsx` and `.cia` you build (they embed that
+  data), or screenshots, videos and sound captures of the game. That content belongs to SEGA, and this code's license
+  does not apply to it. The same goes for your DSP firmware (`dspfirm.cdc`). The `.gitignore` blocks these files.
 - No ROM, game image or game sound is in this repository. Each user converts the data from their own copy.
 - SEGA, Virtua Racing and Mega Drive / 32X are trademarks of SEGA. Nintendo 3DS is a trademark of Nintendo. All
   original game content belongs to its owners. If you can, buy the game in its official releases.
@@ -180,4 +184,8 @@ controls.
   It is not part of the repository; each user downloads their own.
 - [gc-dspadpcm-encode](https://github.com/jackoalan/gc-dspadpcm-encode), by Jack Andersen: the algorithm of the
   DSP-ADPCM encoder in `tools/dspadpcm` (public domain).
+- [makerom](https://github.com/3DSGuy/Project_CTR) (Project_CTR), by 3DSGuy, applestash, Jakcron and others: builds the
+  optional `.cia` (MIT; the prebuilt `.exe` is in `tools/bin`).
+- [bannertool](https://github.com/diasurgical/bannertool), the diasurgical fork of Steveice10's bannertool: makes the
+  `.cia` banner (MIT; the prebuilt `.exe` is in `tools/bin`).
 - SEGA AM2 and SEGA: the original game.

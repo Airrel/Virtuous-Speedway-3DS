@@ -1,8 +1,11 @@
-"""O build do VirtuousSpeedway3D (Docs/02_Build.md), chamado pelo build3ds.bat. Saída: build/VirtuousSpeedway3D.3dsx.
+"""O build do VirtuousSpeedway3D (Docs/02_Build.md), chamado pelo build3ds.bat. Saída: build/VirtuousSpeedway3D.3dsx e,
+com cia = yes no build.ini, build/VirtuousSpeedway3D.cia.
   1. confere o build.ini (avisa de chaves desconhecidas) e o devkitPro;
   2. sem a extração da ROM, roda o tools/extractor.py (acha as ROMs pelo MD5);
   3. monta build/romfs (tools/make_romfs.py: sons, modelos, texturas, tabelas);
-  4. chama o make no msys2 do devkitPro e, com a chave deploy, copia o .3dsx.
+  4. chama o make no msys2 do devkitPro;
+  5. com cia = yes, monta o .cia (bannertool e makerom, VirtuousSpeedway3D.rsf) com o mesmo .elf e o mesmo romfs;
+  6. com a chave deploy, copia o .3dsx (e o .cia).
 As mensagens são em inglês: é o que quem monta o jogo lê. A lógica fica aqui, e não no .bat, porque o batch não
 lê .ini direito nem dá mensagens de erro claras.
 
@@ -14,14 +17,20 @@ import os
 import shutil
 import subprocess
 import sys
+import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)   #com python -I a pasta do script não entra no caminho
 import vrpaths  # noqa: E402
 from vrpaths import ARM, EXTRACTED, ROM_DIR, ROM_USA_MD5  # noqa: E402
 
-OUTPUT = os.path.join(ARM, "build", "VirtuousSpeedway3D.3dsx")
+NAME = "VirtuousSpeedway3D"
+BUILD = os.path.join(ARM, "build")
+OUTPUT = os.path.join(BUILD, NAME + ".3dsx")
+CIA = os.path.join(BUILD, NAME + ".cia")
 DEVKITPRO_URL = "https://github.com/devkitPro/installer/releases"
+CIA_TOOLS = {"makerom": "https://github.com/3DSGuy/Project_CTR/releases",
+             "bannertool": "https://github.com/diasurgical/bannertool/releases"}
 
 
 class BuildError(Exception):
@@ -79,12 +88,59 @@ def make(bash, target):
     run([bash, "-lc", script])
 
 
-def deploy():
+def want_cia():
+    return (vrpaths.setting("cia") or "no").lower() in ("yes", "true", "1")
+
+
+def cia_tools():
+    """makerom e bannertool (vrpaths.tool), conferidos antes do build longo: sem eles, explica onde baixar."""
+    found = {key: vrpaths.tool(key) for key in CIA_TOOLS}
+    missing = [key for key, path in found.items() if not path]
+    if missing:
+        one = len(missing) == 1
+        raise BuildError("cia = yes needs %s, which %s not found. Put %s in tools\\bin, or set %s path in build.ini."
+                         "\nDownload: %s" % (" and ".join(missing), "was" if one else "were",
+                                             " and ".join(k + ".exe" for k in missing), "its" if one else "their",
+                                             "  ".join(CIA_TOOLS[k] for k in missing)))
+    return found
+
+
+def silent_wav(path):
+    """O som do banner (o que o menu HOME toca ao escolher o jogo): meio segundo de silêncio, nada da ROM."""
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(22050)
+        w.writeframes(bytes(22050))
+
+
+def version_args():
+    """O VERSION (0.8.0) na versão do título: o menu HOME e o FBI a mostram."""
+    with open(os.path.join(ARM, "VERSION"), encoding="utf-8") as f:
+        parts = (f.read().strip().split(".") + ["0", "0"])[:3]
+    return ["-major", parts[0], "-minor", parts[1], "-micro", parts[2]]
+
+
+def make_cia(tools):
+    """O .cia com o .elf, o ícone (.smdh) e o romfs do .3dsx, e a descrição do título em VirtuousSpeedway3D.rsf."""
+    wav = os.path.join(BUILD, "banner.wav")
+    bnr = os.path.join(BUILD, "banner.bnr")
+    silent_wav(wav)
+    run([tools["bannertool"], "makebanner", "-i", os.path.join(ARM, "Logo", "Banner.png"), "-a", wav, "-o", bnr],
+        stdout=subprocess.DEVNULL)
+    #makerom roda na pasta do projeto: o RootPath do romfs no .rsf é relativo a ela.
+    run([tools["makerom"], "-f", "cia", "-o", CIA, "-target", "t", "-exefslogo",
+         "-elf", os.path.join(BUILD, NAME + ".elf"), "-rsf", NAME + ".rsf",
+         "-icon", os.path.join(BUILD, NAME + ".smdh"), "-banner", bnr] + version_args(), cwd=ARM)
+
+
+def deploy(files):
     folder = vrpaths.path_setting("deploy")
     if not folder:
         return
     os.makedirs(folder, exist_ok=True)
-    shutil.copy2(OUTPUT, folder)
+    for f in files:
+        shutil.copy2(f, folder)
     print("Copied to " + folder)
 
 
@@ -94,10 +150,17 @@ def build(clean):
     if clean:
         make(bash, "clean")
         return
+    tools = cia_tools() if want_cia() else None
     prepare_data()
     make(bash, "")
-    print("\nDone: build\\VirtuousSpeedway3D.3dsx (copy it to sdmc:/3ds/ and open it from the Homebrew Launcher)")
-    deploy()
+    outputs = [OUTPUT]
+    print("\nDone: build\\%s.3dsx (copy it to sdmc:/3ds/ and open it from the Homebrew Launcher)" % NAME)
+    if tools:
+        print("Building the CIA...", flush=True)
+        make_cia(tools)
+        outputs.append(CIA)
+        print("Done: build\\%s.cia (install it with FBI; it then shows up on the HOME Menu)" % NAME)
+    deploy(outputs)
 
 
 def should_pause(double_click):
