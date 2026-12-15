@@ -149,8 +149,9 @@ demo has no pit crew.
 
 ## Stereo 3D
 
-Each camera has a depth of view and a depth level (third person 0.2 / 2.0, cockpit 0.2 / 0.2; in the race, the third
-person values come from the saved DEPTH OF VIEW and DEPTH LEVEL video settings). The model follows the console SDK's
+Each camera has a depth of view and a depth level (third person 0.2 / 2.0, cockpit 0.2 / 0.2). In the race,
+the depth of view comes from the saved DEPTH OF VIEW video setting in both views, and the third person depth level
+from DEPTH LEVEL; the cockpit's depth level is fixed (0.2). The model follows the console SDK's
 stereo camera: the screen plane sits at depthLevel units and the parallax at infinity is proportional to slider ×
 depthOfView. Hence eye separation = slider × depthOfView × depthLevel × 0.425 (`Renderer::StereoSeparation`).
 

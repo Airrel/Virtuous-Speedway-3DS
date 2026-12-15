@@ -18,7 +18,7 @@ Current version: **0.8.1**.
   checked tick by tick against the 32X game. The rendering is new, made for the 3DS: 60 FPS and stereoscopic 3D.
 - **Japanese extras:** with the Japanese ROM as well, you get the SEGA logo jingle, the Japanese logo and Bay Bridge
   sky, the Acropolis cows and the Highland tractor, signs and strips.
-- **Custom sounds:** replace any music, effect, voice or engine sound with your own WAV or MP3 files
+- **Custom sounds:** replace any music, effect or voice with your own WAV or MP3 files
   (see [Sound](#sound)).
 - **Smooth sky:** an optional filter (SMOOTH SKY) that removes the dithering from the backgrounds.
 - **Adjustable 3D:** set the depth to your liking (3D DEPTH), on top of the 3D slider.
@@ -100,7 +100,7 @@ the ROM. The port plays ready-made files, which come from two sources:
    soundtrack in place of the ROM music. The names are those in `extracted/Sound` (or in the list in
    [`Docs/06_Sound.md`](Docs/06_Sound.md#sound-names-and-the-users-sound-folder)), as 16-bit WAV or MP3. MP3 files
    need **ffmpeg** (in the `PATH`, or the `ffmpeg` setting in `build.ini`); without it they are skipped with a
-   warning.
+   warning. The engine is the exception: it always comes from the ROM recording.
 
 With neither of them, the game runs without sound. The audio encoder comes ready in `tools/bin`: nothing else to
 install.
