@@ -185,7 +185,7 @@ namespace vrflow
         int trackIndex = game.raceTrack, carType = game.raceCar;
         game.sound.StopAll();
         game.sound.SetBank(vraudio::RaceSound::Bank::Race);
-        consoleClear();
+        game.ClearConsole();
 
         const int GridWordsPerType = 320, GridWordsPerTrack = 64;
         TrackCollision track(assets.files.map, assets.files.data, assets.files.corners, assets.files.segments);

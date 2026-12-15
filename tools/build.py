@@ -14,6 +14,7 @@ Uso: python -I build.py [clean] [--double-click]
   --double-click  o build3ds.bat foi aberto com dois cliques (com pause = auto, espera uma tecla no fim)
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -121,17 +122,38 @@ def version_args():
     return ["-major", parts[0], "-minor", parts[1], "-micro", parts[2]]
 
 
+def makefile_value(name):
+    """Um valor do Makefile (APP_TITLE, APP_AUTHOR): os textos do ícone ficam num lugar só."""
+    with open(os.path.join(ARM, "Makefile"), encoding="utf-8") as f:
+        m = re.search(r"^%s\s*:=\s*(.+)$" % name, f.read(), re.M)
+    return m.group(1).strip()
+
+
+def cia_smdh(tools):
+    """O ícone do .cia: o nome do jogo também no lugar da descrição. O menu HOME mostra a descrição (a long
+    description do SMDH) como nome; o .smdh do .3dsx, do Makefile, leva a descrição de verdade para o Homebrew
+    Launcher."""
+    title = makefile_value("APP_TITLE")
+    path = os.path.join(BUILD, NAME + "_cia.smdh")
+    run([tools["bannertool"], "makesmdh", "-s", title, "-l", title, "-p", makefile_value("APP_AUTHOR"),
+         "-i", os.path.join(ARM, makefile_value("APP_ICON")), "-r", "regionfree", "-f", "visible,allow3d,recordusage",
+         "-o", path], stdout=subprocess.DEVNULL)
+    return path
+
+
 def make_cia(tools):
-    """O .cia com o .elf, o ícone (.smdh) e o romfs do .3dsx, e a descrição do título em VirtuousSpeedway3D.rsf."""
+    """O .cia com o .elf e o romfs do .3dsx, um ícone próprio (cia_smdh) e a descrição do título em
+    VirtuousSpeedway3D.rsf."""
     wav = os.path.join(BUILD, "banner.wav")
     bnr = os.path.join(BUILD, "banner.bnr")
+    smdh = cia_smdh(tools)
     silent_wav(wav)
     run([tools["bannertool"], "makebanner", "-i", os.path.join(ARM, "Logo", "Banner.png"), "-a", wav, "-o", bnr],
         stdout=subprocess.DEVNULL)
     #makerom roda na pasta do projeto: o RootPath do romfs no .rsf é relativo a ela.
     run([tools["makerom"], "-f", "cia", "-o", CIA, "-target", "t", "-exefslogo",
          "-elf", os.path.join(BUILD, NAME + ".elf"), "-rsf", NAME + ".rsf",
-         "-icon", os.path.join(BUILD, NAME + ".smdh"), "-banner", bnr] + version_args(), cwd=ARM)
+         "-icon", smdh, "-banner", bnr] + version_args(), cwd=ARM)
 
 
 def deploy(files):

@@ -10,7 +10,7 @@ A port of **Virtua Racing Deluxe** (Mega Drive 32X, 1994) to the **Nintendo 3DS*
 It is not emulation: the game logic (physics, AI, collision, track, race rules) is rewritten from the game's open
 disassembly, and the presentation (3D, HUD, menus, sound) is rebuilt for the 3DS's two screens.
 
-Current version: **0.8.0**.
+Current version: **0.8.1**.
 
 ## Features
 

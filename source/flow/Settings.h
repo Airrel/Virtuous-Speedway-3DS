@@ -9,7 +9,7 @@
 namespace vrflow
 {
     //VideoSettings: CAR LOD (padrão ligado, como no original), SMOOTH SKY (padrão desligado) e o 3D em décimos: DEPTH
-    //OF VIEW (o fator do efeito, 0..10, nas duas vistas) e DEPTH LEVEL (a distância do plano da tela, 1..100, só na
+    //OF VIEW (o fator do efeito, 0..10, nas duas vistas) e DEPTH LEVEL (a distância do plano da tela, 1..30, só na
     //terceira pessoa). Os padrões 0,2 e 2,0 foram escolhidos testando no aparelho.
     namespace VideoSettings
     {
@@ -18,7 +18,7 @@ namespace vrflow
         static constexpr const char* DepthOfViewLabel = "StereoDepthOfView";
         static constexpr const char* DepthLevelLabel = "StereoDepthLevel";
         const int DefaultDepthOfView = 2, DefaultDepthLevel = 20;
-        const int MinDepthOfView = 0, MaxDepthOfView = 10, MinDepthLevel = 1, MaxDepthLevel = 100;
+        const int MinDepthOfView = 0, MaxDepthOfView = 10, MinDepthLevel = 1, MaxDepthLevel = 30;   //até 3,0: acima disso o 3D cansava a vista
 
         inline int Clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 

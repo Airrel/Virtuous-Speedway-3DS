@@ -18,8 +18,12 @@ ROMFS       := build/romfs
 SOURCES     := source source/sim source/assets source/render source/debug source/audio source/flow
 CTRULIB     := $(DEVKITPRO)/libctru
 
-APP_TITLE       := VirtuousSpeedway3D
-APP_DESCRIPTION := Unofficial fan native port of Virtua Racing Deluxe (32X) for 3DS: Faithfully recreated, analog steering, 3D, 60 FPS on New 3DS.
+#Os textos do ícone (.smdh) do .3dsx, que o Homebrew Launcher mostra: o nome, a descrição e o autor. O .cia tem um
+#.smdh próprio (tools/build.py), com o nome também no lugar da descrição, porque o menu HOME mostra a descrição como
+#nome do jogo; o nome curto (VS3D) fica no Title do VirtuousSpeedway3D.rsf.
+APP_TITLE       := Virtuous Speedway 3D
+#Curta: o SMDH aceita 128 caracteres, mas a de 127 aparecia com lixo no fim no Homebrew Launcher.
+APP_DESCRIPTION := Unofficial fan port of Virtua Racing Deluxe (32X)
 APP_AUTHOR      := Airrel
 #O ícone do Homebrew Launcher (48x48): Logo/Icon.png reduzido (Logo/Icon48.png).
 APP_ICON        := Logo/Icon48.png
@@ -76,7 +80,8 @@ build/$(TARGET).elf: $(OFILES) $(SHBIN_O) VERSION
 build/$(TARGET).smdh: Makefile $(APP_ICON)
 	@smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 
-#O .cia (cia = yes no build.ini) não é feito aqui: o tools/build.py o monta com o makerom, que é um programa do Windows.
+#O .cia (cia = yes no build.ini) não é feito aqui: o tools/build.py o monta com o makerom, que é um programa do
+#Windows.
 
 #O .3dsx refaz quando qualquer arquivo do romfs muda (os conversores só regravam o que mudou).
 ROMFS_FILES := $(shell find $(ROMFS) -type f 2>/dev/null)
@@ -88,6 +93,6 @@ build/$(TARGET).3dsx: build/$(TARGET).elf build/$(TARGET).smdh $(ROMFS_FILES)
 
 clean:
 	@rm -rf $(BUILD) build/$(TARGET).elf build/$(TARGET).smdh build/$(TARGET).3dsx build/$(TARGET).cia \
-	       build/banner.wav build/banner.bnr
+	       build/$(TARGET)_cia.smdh build/banner.wav build/banner.bnr
 
 -include $(DEPENDS)

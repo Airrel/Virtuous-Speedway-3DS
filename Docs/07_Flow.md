@@ -93,7 +93,7 @@ level, each step below takes off 3 dB and 0 mutes; MASTER multiplies the other t
 voices and SFX the effects and voices (see `06_Sound.md`).
 
 **VIDEO SETTINGS** (lines 40, 64, 100, 124, 148 and 184): CAR LOD (default ON), SMOOTH SKY (default OFF), DEPTH OF
-VIEW (0.0..1.0, default 0.2), DEPTH LEVEL (0.1..10.0, default 2.0), DEFAULT (resets the two 3D values) and EXIT.
+VIEW (0.0..1.0, default 0.2), DEPTH LEVEL (0.1..3.0, default 2.0), DEFAULT (resets the two 3D values) and EXIT.
 Numbers use the time digits and the point. Changes apply immediately; the demo and the race read these settings when
 they start.
 
@@ -146,7 +146,10 @@ from CAR SELECT) spins $80 every 2 frames.
   CONTINUE and QUIT centred (lines 100 and 124). Up/down switch, A or Y choose, B or START continue. QUIT: a race goes
   back to the menu, a replay to RESULT. SELECT while paused opens VIDEO SETTINGS, applied at once while the race is
   visible (view and HUD 3D, sky, LoD); L+R+B while paused switches the bottom screen to the statistics console and
-  back. The frame that opens the pause reads no other input.
+  back. The frame that opens the pause reads no other input. After QUIT, the bottom screen keeps the dimmed pause menu
+  until the next scene draws: the libctru console draws straight into the bottom screen's single-buffered framebuffer,
+  so `Game::ClearConsole()`, called on entering MENU, RECORDS and the race, only clears it while the statistics
+  console is shown (`showStats`); clearing it otherwise would blank the visible screen while the menu loads.
 
 ## Save (`source/flow/SaveSystem`, `source/flow/Settings.h`; `source/assets/Json`, a minimal JSON)
 
@@ -170,7 +173,7 @@ Two JSON files in `sdmc:/3ds/VirtuousSpeedway3D` (created if missing):
 | gameplay | `CarLod` | CAR LOD, 0/1 | 1 |
 | gameplay | `SmoothSky` | SMOOTH SKY, 0/1 | 0 |
 | gameplay | `StereoDepthOfView` | DEPTH OF VIEW in tenths, 0..10 | 2 |
-| gameplay | `StereoDepthLevel` | DEPTH LEVEL in tenths, 1..100 | 20 |
+| gameplay | `StereoDepthLevel` | DEPTH LEVEL in tenths, 1..30 (larger values read as 30) | 20 |
 | gameplay | `BindButton0..4` | ACCEL, BRAKE, SHIFT UP, SHIFT DOWN, VIEW: 0 none, 1 A, 2 B, 3 X, 4 Y, 5 L, 6 R, 7 ZL, 8 ZR | A, B, R, L, X |
 
 The audio volumes are stored 0..100 and shown in steps of 10 (rounded). The video and binding keys are read with their
@@ -194,7 +197,7 @@ default when absent and only written once changed.
 
 ## Version label (`source/render/VersionLabel.h`)
 
-"VER " plus the version number from the `VERSION` file, set at link time ("VER 0.8.0"), in a 3 × 5 font built in
+"VER " plus the version number from the `VERSION` file, set at link time ("VER 0.8.1"), in a 3 × 5 font built in
 code, light grey with a black shadow, 3 pixels from the bottom-left corner of the bottom screen, in the demo and in
 OPTIONS.
 

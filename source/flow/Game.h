@@ -131,6 +131,10 @@ namespace vrflow
         bool ToggleStats(u32 down);
         //A troca em si; a corrida a chama pelo L+R+B da pausa, porque lá o SELECT abre a VIDEO SETTINGS.
         void FlipStats();
+        //Apaga o console só se ele está na tela de baixo. O console desenha direto no quadro da tela de baixo (sem
+        //buffer duplo): apagá-lo com o 2D à mostra deixava a tela preta enquanto a cena seguinte carregava (o QUIT da
+        //corrida).
+        void ClearConsole();
         //As linhas comuns do console: aparelho, versão, a cena e o som.
         void PrintHeader(const char* scene) const;
         void PrintStats(const Stats& s) const;

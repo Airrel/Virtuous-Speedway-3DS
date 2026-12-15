@@ -83,6 +83,12 @@ namespace vrflow
         consoleClear();
     }
 
+    void Game::ClearConsole()
+    {
+        if (showStats)
+            consoleClear();
+    }
+
     vrsim::RecordBook& Game::Records()
     {
         if (!records)

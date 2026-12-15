@@ -2,7 +2,9 @@
 # homebrew template: the same broad access a .3dsx has under the Homebrew Launcher, which the game needs to read the
 # DSP firmware from the HOME Menu (source/audio/DspFirmware.cpp).
 BasicInfo:
-  Title                   : VirtuousSpeedway3D
+  # The short name (8 characters at most): the process name in the title's header. The name and the description the
+  # HOME Menu shows are in the .smdh that tools/build.py makes for the CIA.
+  Title                   : VS3D
   ProductCode             : CTR-H-VS3D
   Logo                    : Homebrew
 

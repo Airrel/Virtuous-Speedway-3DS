@@ -1075,7 +1075,7 @@ namespace vrflow
 
     SceneId RunMenu(Game& game)
     {
-        consoleClear();
+        game.ClearConsole();
         //Os dados do menu só existem nesta cena.
         std::unique_ptr<Menu> menu(new Menu(game));
         if (!menu->Load())

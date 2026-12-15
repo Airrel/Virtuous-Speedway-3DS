@@ -45,8 +45,8 @@ If a step fails, the build stops with a message saying what is missing. The tool
 `pause = auto` (the default), the window waits for Enter at the end only when `build3ds.bat` was opened with a
 double-click, so the message stays visible; `pause = yes` always waits, `pause = no` never does.
 
-`build3ds.bat clean` runs `make clean`, which deletes the objects, the `.3dsx`, the `.cia` and `build/banner.*` (it
-does not touch `extracted/` or `build/romfs`).
+`build3ds.bat clean` runs `make clean`, which deletes the objects, the `.3dsx`, the `.cia`,
+`build/VirtuousSpeedway3D_cia.smdh` and `build/banner.*` (it does not touch `extracted/` or `build/romfs`).
 
 Warnings you can ignore in the build log:
 - `Warning: end of file in comment`: from `bin2s`/`picasso` on the shader headers;
@@ -82,7 +82,8 @@ do not distribute them (see the README's [Legal](../README.md#legal) section).
 ### The CIA (optional)
 
 With `cia = yes` in `build.ini`, `tools/build.py` also builds `build\VirtuousSpeedway3D.cia` after the `.3dsx`, from
-the same `.elf`, icon (`.smdh`) and romfs, and prints
+the same `.elf` and romfs, with its own icon file (`build/VirtuousSpeedway3D_cia.smdh`, see "Names and icon texts"
+below), and prints
 `Done: build\VirtuousSpeedway3D.cia (install it with FBI; it then shows up on the HOME Menu)`. Install it with FBI;
 the game then shows up on the HOME Menu.
 
@@ -99,6 +100,21 @@ the game then shows up on the HOME Menu.
   124 MB, 804 MHz and the L2 cache. The version comes from the `VERSION` file (makerom's `-major`/`-minor`/`-micro`).
 - **Banner**: `Logo/Banner.png` (256x128, made from `Logo/Icon.png`). The banner sound is half a second of silence
   generated at build time (`build/banner.wav`), nothing from the ROM. There is no 3D (CGFX) banner.
+
+### Names and icon texts
+
+The naming rule: the short name (abbreviation) is VS3D, the game name is "Virtuous Speedway 3D" and the description is
+"Unofficial fan port of Virtua Racing Deluxe (32X)".
+
+- **`.3dsx` icon**: the `.smdh` the Makefile makes with `smdhtool`, which the Homebrew Launcher reads. Name
+  "Virtuous Speedway 3D" (`APP_TITLE`), description "Unofficial fan port of Virtua Racing Deluxe (32X)"
+  (`APP_DESCRIPTION`), author "Airrel" (`APP_AUTHOR`), icon `APP_ICON`.
+- **`.cia` icon**: its own `.smdh` (`build/VirtuousSpeedway3D_cia.smdh`), made by `tools/build.py` with
+  `bannertool makesmdh` from the Makefile's `APP_TITLE`, `APP_AUTHOR` and `APP_ICON`. It has "Virtuous Speedway 3D" in
+  both the short and the long description, because the HOME Menu shows the long description as the game's name.
+  Region free; flags visible, allow3d and recordusage.
+- **Title header**: `Title: VS3D` in `VirtuousSpeedway3D.rsf` (the 8-character process name); product code
+  `CTR-H-VS3D`.
 
 ### Settings (`build.ini`)
 

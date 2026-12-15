@@ -560,7 +560,7 @@ namespace vrflow
 
     SceneId RunRecords(Game& game)
     {
-        consoleClear();
+        game.ClearConsole();
         //Os dados da tela só existem nesta cena.
         std::unique_ptr<Records> records(new Records(game));
         if (!records->Load())
