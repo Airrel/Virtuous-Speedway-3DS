@@ -2,8 +2,8 @@
 //START pausa (PAUSE na tela de cima). Com o som.
 //  - pausa: o menu na tela de baixo, sobre uma sombra, no desenho das OPTIONS: CONTINUE e QUIT (cima/baixo andam; A
 //    ou Y escolhem; B ou START continuam). QUIT sai para o menu (no replay, de volta ao RESULT); o SELECT da pausa abre
-//    a VIDEO SETTINGS, que muda na hora vendo a corrida, e o L+R+B da pausa troca a tela de baixo pelo console de
-//    estatísticas (na corrida o SELECT não faz isso: ficou para o vídeo, à mão sem sair da pausa);
+//    a VIDEO SETTINGS, que muda na hora vendo a corrida. L+R+B, na pausa ou correndo, troca a tela de baixo pelo
+//    console de estatísticas, como nas outras cenas;
 //  - controle: os botões de cada ação vêm da CONTROL SETTINGS (Settings.h, RaceBindings);
 //  - corrida: o pad de cada tick vai para a fita (InstantReplay.RecordInput); no fim da sequência do fim ($43D0), as
 //    voltas na fita, o resultado no RecordBook e, com as 5 voltas, o replay no save; depois a Records (NAME ENTRY e
@@ -262,6 +262,7 @@ namespace vrflow
         {
             vrdebug::ScanInput();
             u32 down = vrdebug::KeysDown(), held = vrdebug::KeysHeld();
+            game.ToggleStats(down, held);
             //A pausa: START abre; o menu lê o controle a cada quadro desenhado, menos no que abriu.
             if (!paused)
             {
@@ -284,8 +285,6 @@ namespace vrflow
                     else if (changed)
                         applyVideo();
                 }
-                else if ((p & MenuPad::ButtonB) && (held & KEY_L) && (held & KEY_R))
-                    game.FlipStats();
                 else if (down & KEY_SELECT)
                 {
                     pause.page = PauseMenu::Page::Video;
@@ -431,7 +430,7 @@ namespace vrflow
                 game.PrintHeader(title);
                 std::printf("tick %5d  voltas %d  fim %2d     \n", stats.ticks, car.Laps, race.Rules.EndSequence);
                 game.PrintStats(stats);
-                std::printf("START: pausa\nNa pausa: L+R+B HUD  SELECT VIDEO\n");
+                std::printf("START: pausa\nL+R+B: HUD  SELECT na pausa: VIDEO\n");
             }
         }
         return SceneId::Quit;

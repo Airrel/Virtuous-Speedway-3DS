@@ -9,7 +9,7 @@ silent.
 
 - `vraudio::Init` starts `ndsp` in stereo. It needs the DSP firmware (`sdmc:/3ds/dspfirm.cdc`); if the file is missing,
   the game extracts it from the console on the first run (section "DSP firmware"). If even that fails, the game runs
-  silent and the statistics console (SELECT) shows "Som: sem o DSP (<reason>)" (Sound: no DSP).
+  silent and the statistics console (L+R+B) shows "Som: sem o DSP (<reason>)" (Sound: no DSP).
 - `Voice`: one DSP channel playing a mono `.vrs` sound from memory (DSP-ADPCM), once or looping. A loop is two buffers
   with the same data taking turns, each starting from the ADPCM state at the start (ndsp's own `looping` flag is not
   used). Pitch = sound rate × pitch factor, with polyphase interpolation. `Voice::SetLowPass` turns on the channel's
@@ -76,7 +76,7 @@ of DSP1 (zoogie/DSP1, MIT license; the code here is a rewrite), the game generat
 The extracted firmware is also handed to ndsp from memory (`ndspUseComponent`, masks 0xFF/0x7F as libctru uses for its
 own file), so sound works in that run even if writing to the SD fails.
 
-While extracting, the bottom screen says so for 3 s. The result stays on the statistics console (SELECT; some of its
+While extracting, the bottom screen says so for 3 s. The result stays on the statistics console (L+R+B; some of its
 strings are in Portuguese): "firmware do DSP extraido do console" (extracted), "... (hashes nao conferem)" (hashes
 do not match), "firmware do DSP extraido, mas nao gravado no SD" (extracted but not written), "sem o Menu HOME para
 extrair" (no HOME Menu to extract from) or "componente do DSP nao achado no Menu HOME" (DSP component not found).

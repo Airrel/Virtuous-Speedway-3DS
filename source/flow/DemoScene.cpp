@@ -68,9 +68,9 @@ namespace vrflow
         {
             vrdebug::ScanInput();
             u32 down = vrdebug::KeysDown();
-            game.ToggleStats(down);
+            game.ToggleStats(down, vrdebug::KeysHeld());
             //O aperto fica guardado até o tick.
-            if (down & (KEY_START | KEY_A | KEY_Y))
+            if (down & (KEY_START | KEY_SELECT | KEY_A | KEY_Y))
                 pendingStart = true;
             //Os quadros lógicos deste desenho (o tick roda na fase 0 de 3).
             int drawn = phase;
@@ -139,7 +139,7 @@ namespace vrflow
                 game.PrintHeader(title);
                 std::printf("tick %5d  registro %2d     \n", stats.ticks, race.Demo.Record);
                 game.PrintStats(stats);
-                std::printf("SELECT: 2D  START: menu\n");
+                std::printf("L+R+B: 2D  START: menu\n");
             }
         }
         return SceneId::Quit;

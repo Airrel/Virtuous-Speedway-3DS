@@ -114,9 +114,9 @@ install.
 | B | brake (remappable) | back |
 | R / L | shift up / down (manual; remappable) | |
 | X | change camera (remappable) | |
-| START | pause menu | start (in the logo and demo; A or Y too) |
-| SELECT | video settings, while paused | statistics console on the bottom screen |
-| L + R + B | statistics console, while paused | back to the logo |
+| START | pause menu | confirm; back in OPTIONS; start (in the logo and demo; A or Y too) |
+| SELECT | video settings, while paused | same as START |
+| L + R + B (B last) | statistics console on the bottom screen | statistics console on the bottom screen |
 
 ## Known issues
 

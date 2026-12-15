@@ -31,6 +31,8 @@ BizHawk*/
 *.vrs
 *.obj
 *.wav
+# The CIA banner sound belongs to the project, not the ROM
+!Logo/Banner.wav
 *.mp3
 *.pcm
 

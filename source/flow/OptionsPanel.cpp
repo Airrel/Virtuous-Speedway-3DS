@@ -118,7 +118,7 @@ namespace vrflow
     {
         if (!capturing || down == 0)
             return false;
-        if (!(down & KEY_START))
+        if (!(down & (KEY_START | KEY_SELECT)))
         {
             RaceBindings::Button b = RaceBindings::Pressed(down);
             if (b == RaceBindings::None)

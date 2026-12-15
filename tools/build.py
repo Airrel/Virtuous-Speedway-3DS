@@ -144,10 +144,13 @@ def cia_smdh(tools):
 def make_cia(tools):
     """O .cia com o .elf e o romfs do .3dsx, um ícone próprio (cia_smdh) e a descrição do título em
     VirtuousSpeedway3D.rsf."""
-    wav = os.path.join(BUILD, "banner.wav")
+    #O som do banner: Logo/Banner.wav (até 3 s, PCM 16-bit); sem ele, meio segundo de silêncio.
+    wav = os.path.join(ARM, "Logo", "Banner.wav")
     bnr = os.path.join(BUILD, "banner.bnr")
     smdh = cia_smdh(tools)
-    silent_wav(wav)
+    if not os.path.isfile(wav):
+        wav = os.path.join(BUILD, "banner.wav")
+        silent_wav(wav)
     run([tools["bannertool"], "makebanner", "-i", os.path.join(ARM, "Logo", "Banner.png"), "-a", wav, "-o", bnr],
         stdout=subprocess.DEVNULL)
     #makerom roda na pasta do projeto: o RootPath do romfs no .rsf é relativo a ela.

@@ -108,7 +108,7 @@ otherwise the GPU would clear before the scene is drawn.
 outside. If every group is outside, the model does not even set its uniforms. In stereo 3D the test runs per eye
 (each eye's projection). The depth bias only changes z, not the x, y and w used by the test.
 
-The statistics console (SELECT) shows how many groups were culled, with the draw calls and triangles: on Big Forest
+The statistics console (L+R+B) shows how many groups were culled, with the draw calls and triangles: on Big Forest
 a race frame should show roughly 23–29 draw calls and about 4,500 triangles.
 
 ## Near clipping

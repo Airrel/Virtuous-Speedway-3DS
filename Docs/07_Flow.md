@@ -11,8 +11,8 @@ and the Records scene come in directly.
 ## Scenes (`source/flow`)
 
 - `Game.h/.cpp`: the game manager and what the scenes share. `Game` holds the renderer, the sprites, the demo and race
-  2D, the sound and the tables; the timing (`logicPerDraw`, `fps`); the statistics console (SELECT; in the race, L+R+B
-  while paused); the `DemoRotation` (`demoTrack`, `demoCar`, `sceneryTimer`); the `RaceSelection` (`raceTrack`,
+  2D, the sound and the tables; the timing (`logicPerDraw`, `fps`); the statistics console (L+R+B, B last, on any
+  screen: `ToggleStats`, which drops that B so that it does not also go back); the `DemoRotation` (`demoTrack`, `demoCar`, `sceneryTimer`); the `RaceSelection` (`raceTrack`,
   `raceCar`, `manualGearbox`); the last choices of each mode (`savedCar`, `savedManual`, `savedTrack`), which CAR /
   COURSE SELECT return to; what Loading loads (`afterLoading`, `raceAssets`); the save; the records; and the replay
   tape. Each scene is a `Run*(Game&)` function that runs until it exits and returns the next one (`SceneId`); `main.cpp`
@@ -62,6 +62,7 @@ Loading (race), to the Records scene, or to the logo (B or L+R+B in MODE SELECT)
   offsets are computed at load time: `CenterInFrame` in CAR SELECT (the car strip moves up 48 lines), `CourseZigzag` in
   COURSE SELECT (the times bar at line 36, the strip at 146 and the even tracks 50 higher) and `TimeAttackZigzag`. The
   times bar shows the ranking's 1st place and the best lap of the chosen car on the track.
+- **SELECT** works as START in the logo, the demo, the menus and Records.
 - **MODE SELECT:** Time Attack, RECORDS and OPTIONS are enabled. 2P is always greyed out (there is no multiplayer); the
   code that opens the RESULT of the recorded race from it remains.
 - **Time Attack:** CAR SELECT with the mode 1 choices, then the Time Attack COURSE SELECT (`ui/TimeAttackCourse`,
@@ -145,8 +146,7 @@ from CAR SELECT) spins $80 every 2 frames.
 - **Pause** (`PauseMenu`): START opens it and pauses all sound. The bottom screen gets a black shadow (alpha 0.75) with
   CONTINUE and QUIT centred (lines 100 and 124). Up/down switch, A or Y choose, B or START continue. QUIT: a race goes
   back to the menu, a replay to RESULT. SELECT while paused opens VIDEO SETTINGS, applied at once while the race is
-  visible (view and HUD 3D, sky, LoD); L+R+B while paused switches the bottom screen to the statistics console and
-  back. The frame that opens the pause reads no other input. After QUIT, the bottom screen keeps the dimmed pause menu
+  visible (view and HUD 3D, sky, LoD). The frame that opens the pause reads no other input. After QUIT, the bottom screen keeps the dimmed pause menu
   until the next scene draws: the libctru console draws straight into the bottom screen's single-buffered framebuffer,
   so `Game::ClearConsole()`, called on entering MENU, RECORDS and the race, only clears it while the statistics
   console is shown (`showStats`); clearing it otherwise would blank the visible screen while the menu loads.
@@ -186,7 +186,7 @@ default when absent and only written once changed.
 - **Writing:** only on `Flush`, and only what changed. Each file is first written whole to `.tmp` and only then replaces
   the real one (`remove` + `rename`). If power drops, the read finds the old file or, if it was already deleted, the
   complete `.tmp`; the `.tmp` of a failed write is deleted. A write failure does not crash the game: the data stays
-  dirty and the statistics console (SELECT in the menu) shows "save: FALHOU" (failed).
+  dirty and the statistics console (L+R+B) shows "save: FALHOU" (failed).
 - **When:** `main.cpp` calls `Flush` on every scene change and on exit; OPTIONS and its pages write on exit;
   `Game::SaveRecords` and the replay store write immediately. An APT hook (`aptHook`) also calls `Flush` on
   `APTHOOK_ONSUSPEND` (HOME), `APTHOOK_ONSLEEP` (lid closed) and `APTHOOK_ONEXIT` (closing from the HOME Menu); libctru

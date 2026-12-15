@@ -7,7 +7,7 @@
 //($891862).
 //  - fluxo: fades de entrada e de saída (preto por alpha nas duas telas, os quadros de cada tela), o controle guardado
 //    até o quadro do ciclo da tela, o rumo do modelo ($80 por ciclo, interpolado, seguindo entre as telas), os sons
-//    $A9 / $A8 e o fim: a corrida pela Loading. L+R+B: fade de saída, com a música saindo, e o logo;
+//    $A9 / $A8 e o fim: a corrida pela Loading. B no MODE SELECT: fade de saída, com a música saindo, e o logo;
 //  - as duas telas (o xadrez, o modelo da escolha na de cima e o fade) são do MenuRig, o mesmo da Records; aqui fica o
 //    2D de cada tela, com a origem em x 0, linha 8.
 //Os valores derivados do layout (quadros por ciclo e de fade, as subidas das faixas e o zigue-zague do COURSE SELECT)
@@ -348,7 +348,7 @@ namespace vrflow
         {
             vrdebug::ScanInput();
             u32 down = vrdebug::KeysDown(), keys = vrdebug::KeysHeld();
-            game.ToggleStats(down);
+            game.ToggleStats(down, keys);
             if (state == State::Select)
             {
                 //A espera do botão da CONTROL SETTINGS, a cada quadro; o botão escolhido não vale na lista.
@@ -361,12 +361,8 @@ namespace vrflow
                     }
                     down = 0;
                 }
-                int fresh = MenuPad::Read(down);
-                pressed |= fresh;
+                pressed |= MenuPad::Read(down);
                 held = MenuPad::Read(keys);
-                //L+R+B em qualquer tela: o fade de saída, com a música saindo, e o logo.
-                if ((fresh & PadB) && (keys & KEY_L) && (keys & KEY_R))
-                    BackToTitle();
             }
             for (int i = 0; i < game.logicPerDraw && state != State::Done; i++)
                 Step60();
@@ -377,7 +373,7 @@ namespace vrflow
                 char title[48];
                 std::snprintf(title, sizeof title, "MENU: %s", ScreenNames[screen]);
                 game.PrintHeader(title);
-                std::printf("L+R+B: logo\nLEVEL salvo: %d  save: %s   \n", game.Level(),
+                std::printf("L+R+B: 2D  \nLEVEL salvo: %d  save: %s   \n", game.Level(),
                     game.save.LastWriteFailed() ? "FALHOU" : "ok");
             }
             if (state == State::Done)
@@ -481,7 +477,7 @@ namespace vrflow
         StartFade(FadeFrames[target], false, false);
     }
 
-    //De volta ao logo SEGA, com o fade de saída e a música saindo: o L+R+B e o B do MODE SELECT.
+    //De volta ao logo SEGA, com o fade de saída e a música saindo: o B do MODE SELECT.
     void Menu::BackToTitle()
     {
         pressed = 0;

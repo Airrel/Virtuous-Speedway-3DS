@@ -49,10 +49,10 @@ namespace vrflow
         {
             vrdebug::ScanInput();
             u32 down = vrdebug::KeysDown();
-            game.ToggleStats(down);
+            game.ToggleStats(down, vrdebug::KeysHeld());
             //O original lê o controle uma vez por tick: o aperto vale até o próximo.
-            //START, A ou Y (A e Y são o confirmar do 3DS; no original só o START).
-            if (down & (KEY_START | KEY_A | KEY_Y))
+            //START, SELECT, A ou Y (A e Y são o confirmar do 3DS; no original só o START).
+            if (down & (KEY_START | KEY_SELECT | KEY_A | KEY_Y))
                 startPressed = true;
             for (int k = 0; k < game.logicPerDraw && state != LogoState::Done; k++)
             {

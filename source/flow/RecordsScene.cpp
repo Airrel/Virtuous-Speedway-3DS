@@ -154,7 +154,7 @@ namespace vrflow
             {
                 vrdebug::ScanInput();
                 u32 down = vrdebug::KeysDown(), keys = vrdebug::KeysHeld();
-                game.ToggleStats(down);
+                game.ToggleStats(down, keys);
                 int held = MenuPad::Read(keys);
                 pressed |= MenuPad::Read(down);
                 //A lógica roda um quadro de 60 Hz por vez (3 por desenho no Old 3DS) e o desenho fica com o último.

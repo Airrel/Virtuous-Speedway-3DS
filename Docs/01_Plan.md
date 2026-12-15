@@ -4,7 +4,7 @@ VirtuousSpeedway3D is a native port of Virtua Racing Deluxe (Mega Drive 32X) to 
 with devkitARM, libctru and citro3d. It is not emulation: the game logic is rewritten from the open disassembly
 (`sega-vr-disasm`), and the presentation (3D, HUD, menus, sound) is rebuilt for the 3DS's two screens. The aim is the
 same game as the original, at 60 FPS on the New 3DS and as fast as possible on the Old 3DS. Current version: **0.8.1**
-(the `VERSION` file, also shown on the SELECT console). License: GPL-3.0-or-later.
+(the `VERSION` file, also shown on the L+R+B console). License: GPL-3.0-or-later.
 
 Source comments are in Portuguese; identifiers and docs are in English. Nothing from the ROM is in the source: the
 build converts the user's ROM (`02_Build.md`, `03_Data.md`).
@@ -98,8 +98,8 @@ groups.
 
 Details in `05_UI.md`. A sprite batch draws the UI layouts 1:1: the race HUD on both screens, the bottom-screen map
 with the opponents, the demo overlays and ranking, the menus (MODE / CAR / COURSE SELECT, OPTIONS), NAME ENTRY,
-RESULT, Loading (in the corner), the FPS counter and the version label. SELECT switches the bottom screen to the
-statistics console (in the race, L+R+B while paused).
+RESULT, Loading (in the corner), the FPS counter and the version label. L+R+B switches the bottom screen to the
+statistics console, on any screen.
 
 ### Sound
 

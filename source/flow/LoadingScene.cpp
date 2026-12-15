@@ -76,7 +76,8 @@ namespace vrflow
         for (int i = 0; ok && i < WaitFrames && aptMainLoop(); i++)
         {
             vrdebug::ScanInput();
-            game.ToggleStats(vrdebug::KeysDown());
+            u32 down = vrdebug::KeysDown();
+            game.ToggleStats(down, vrdebug::KeysHeld());
             Draw(game, font, TotalBlocks);
             if (game.showStats)
                 game.PrintHeader("LOADING");

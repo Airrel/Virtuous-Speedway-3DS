@@ -63,7 +63,7 @@ namespace vrflow
         bool isNew = false;
         //Quadros lógicos de 60 Hz por desenho: 1 no New 3DS (60 FPS), 3 no Old (20 FPS).
         int logicPerDraw = 1, fps = 60;
-        bool showStats = false;         //o console na tela de baixo em vez do 2D (SELECT; na corrida, L+R+B na pausa)
+        bool showStats = false;         //o console na tela de baixo em vez do 2D (L+R+B em qualquer tela)
 
         //A rotação das demos: a pista da próxima (FEB6), o carro (FEB5) e o relógio do cenário (C8E2) entre elas.
         int demoTrack = 0, demoCar = 0;
@@ -127,10 +127,9 @@ namespace vrflow
         SceneId afterLoading = SceneId::Race;
         std::unique_ptr<RaceAssets> raceAssets;
 
-        //SELECT nas cenas fora da corrida: troca a tela de baixo pelo console. Devolve true se trocou.
-        bool ToggleStats(u32 down);
-        //A troca em si; a corrida a chama pelo L+R+B da pausa, porque lá o SELECT abre a VIDEO SETTINGS.
-        void FlipStats();
+        //L+R+B (o B por último) em qualquer cena: troca a tela de baixo pelo console. Devolve true se trocou; aí o B
+        //sai de down, para não valer também como voltar.
+        bool ToggleStats(u32& down, u32 held);
         //Apaga o console só se ele está na tela de baixo. O console desenha direto no quadro da tela de baixo (sem
         //buffer duplo): apagá-lo com o 2D à mostra deixava a tela preta enquanto a cena seguinte carregava (o QUIT da
         //corrida).

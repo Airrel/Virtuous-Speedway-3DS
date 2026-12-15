@@ -69,18 +69,14 @@ namespace vrflow
         frames++;
     }
 
-    bool Game::ToggleStats(u32 down)
+    bool Game::ToggleStats(u32& down, u32 held)
     {
-        if (!(down & KEY_SELECT))
+        if (!(down & KEY_B) || !(held & KEY_L) || !(held & KEY_R))
             return false;
-        FlipStats();
-        return true;
-    }
-
-    void Game::FlipStats()
-    {
+        down &= ~KEY_B;
         showStats = !showStats;
         consoleClear();
+        return true;
     }
 
     void Game::ClearConsole()

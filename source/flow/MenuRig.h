@@ -9,7 +9,7 @@
 namespace vrflow
 {
     //MenuPad: os bits do NameEntry (C86C), os mesmos nas telas do Menu e na Records. Read: o d-pad, B, Y (o C), A e
-    //START deste quadro; Stick: o Circle Pad para cima ou para baixo, passando da metade do curso (~156).
+    //START deste quadro (o SELECT vale como START); Stick: o Circle Pad para cima ou para baixo, passando da metade do curso (~156).
     namespace MenuPad
     {
         const int Up = vrsim::NameEntry::Up, Down = vrsim::NameEntry::Down, Left = vrsim::NameEntry::Left,
@@ -28,7 +28,7 @@ namespace vrflow
             if (keys & KEY_B) p |= ButtonB;
             if (keys & KEY_Y) p |= ButtonC;
             if (keys & KEY_A) p |= ButtonA;
-            if (keys & KEY_START) p |= Start;
+            if (keys & (KEY_START | KEY_SELECT)) p |= Start;
             return p;
         }
 

@@ -98,8 +98,9 @@ the game then shows up on the HOME Menu.
   access (the game reads the DSP firmware from the HOME Menu, `source/audio/DspFirmware.cpp`), and mappings for the
   DSP memory (needed by the ndsp sound driver; without it the CIA is silent) and VRAM. Old 3DS: 64 MB; New 3DS:
   124 MB, 804 MHz and the L2 cache. The version comes from the `VERSION` file (makerom's `-major`/`-minor`/`-micro`).
-- **Banner**: `Logo/Banner.png` (256x128, made from `Logo/Icon.png`). The banner sound is half a second of silence
-  generated at build time (`build/banner.wav`), nothing from the ROM. There is no 3D (CGFX) banner.
+- **Banner**: `Logo/Banner.png` (256x128, made from `Logo/Icon.png`). The banner sound is `Logo/Banner.wav` (3 s,
+  16-bit PCM, fading out at the end; about 3 s is the limit), nothing from the ROM; without it, the build generates
+  half a second of silence (`build/banner.wav`). There is no 3D (CGFX) banner.
 
 ### Names and icon texts
 
@@ -164,7 +165,7 @@ identical. With the Japanese ROM in `rom/` as well, those come from it.
 
 ## In-game debugging aids
 
-- **SELECT** (in the race, **L+R+B while paused**) switches the bottom screen to the statistics console: model (Old/New
+- **L+R+B** (B last), on any screen, switches the bottom screen to the statistics console: model (Old/New
   3DS), FPS, version (`VERSION` and the build date), scene, 3D and 2D draw calls, triangles, culled groups, sound status
   and the simulation time per tick.
 - The FPS counter sits in the bottom-right corner of the bottom screen.
